@@ -1,0 +1,726 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+<title>04 电路基础小包：功率、相位角与相量图入门</title>
+<style>
+  :root { --bg: #0b101b; --panel: #111a2b; --panel2: #162238; --panel3: #1d2b45; --border: #2a3c5f; --text: #e6edf7; --muted: #93a4bf; --cyan: #38bdf8; --amber: #fbbf24; --emerald: #34d399; --rose: #fb7185; --violet: #a78bfa; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; line-height: 1.58; min-height: 100vh; }
+  .app { display: flex; flex-direction: column; min-height: 100vh; max-width: 1440px; margin: 0 auto; padding: 10px 14px 14px; gap: 10px; }
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px; }
+  .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .brand-title { font-size: 16px; font-weight: 700; color: #fff; }
+  .pill { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel2); color: var(--cyan); white-space: nowrap; }
+  .pill.amber { color: var(--amber); border-color: rgba(251,191,36,0.35); background: rgba(251,191,36,0.08); }
+  .pill.emerald { color: var(--emerald); border-color: rgba(52,211,153,0.35); background: rgba(52,211,153,0.08); }
+  .pill.rose { color: var(--rose); border-color: rgba(251,113,133,0.35); background: rgba(251,113,133,0.08); }
+  .pill.violet { color: var(--violet); border-color: rgba(167,139,250,0.35); background: rgba(167,139,250,0.08); }
+  .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .scene-dots { display: flex; align-items: center; gap: 5px; }
+  .dot-btn { width: 30px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: var(--panel2); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; }
+  .dot-btn.active { background: var(--violet); color: #090617; border-color: var(--violet); }
+  .dot-btn.done { border-color: var(--emerald); color: var(--emerald); }
+  .btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn:hover { border-color: var(--violet); color: #fff; }
+  .btn.primary { background: var(--violet); color: #0b061a; border-color: var(--violet); }
+  .btn.active-tab { background: rgba(167,139,250,0.2); border-color: var(--violet); color: var(--violet); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .headline { background: linear-gradient(90deg, rgba(167,139,250,0.14), rgba(17,26,43,0.92)); border: 1px solid var(--border); border-left: 4px solid var(--violet); border-radius: 10px; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .headline h1 { margin: 0; font-size: 19px; color: #fff; }
+  .hook { font-size: 13.5px; color: var(--amber); font-weight: 500; }
+  .stage-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; flex: 1; align-items: start; }
+  @media (max-width: 980px) { .stage-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .svg-wrap { background: #080d17; border: 1px solid var(--border); border-radius: 10px; padding: 6px; overflow: hidden; }
+  .svg-wrap svg { width: 100%; height: auto; display: block; user-select: none; }
+  .param-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--panel2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-size: 13px; }
+  .param-bar label { color: var(--muted); font-weight: 600; }
+  .param-bar input[type="range"] { flex: 1; min-width: 110px; accent-color: var(--violet); cursor: pointer; }
+  .narration { background: rgba(167,139,250,0.09); border: 1px solid rgba(167,139,250,0.35); border-radius: 9px; padding: 9px 12px; font-size: 13.5px; display: flex; flex-direction: column; gap: 4px; }
+  .narration .who { color: var(--violet); font-weight: 700; }
+  .narration .why { color: var(--text); }
+  .anim-controls { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
+  .anim-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
+  .anim-btns { display: flex; gap: 6px; align-items: center; }
+  .scrub-wrap { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 180px; font-size: 12px; color: var(--muted); }
+  .scrub-wrap input[type="range"] { flex: 1; accent-color: var(--violet); cursor: pointer; }
+  .speed-wrap { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .speed-wrap input[type="range"] { width: 95px; accent-color: var(--emerald); cursor: pointer; }
+  .step-box { background: var(--panel2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; font-size: 13.5px; }
+  .step-label { font-size: 12px; font-weight: 700; color: var(--violet); margin-bottom: 3px; }
+  .step-box.gold { border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.07); }
+  .step-box.gold .step-label { color: var(--amber); }
+  .eq-block { background: #0a1220; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin: 6px 0 3px; text-align: center; font-size: 15px; color: #fff; overflow-x: auto; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.9em; line-height: 1.15; }
+  .frac .num { border-bottom: 1.5px solid #e6edf7; padding: 0 4px 2px; }
+  .frac .den { padding: 2px 4px 0; }
+  .sym { color: var(--amber); font-weight: 600; }
+  .quiz-box { background: #0e192d; border: 1.5px solid rgba(52,211,153,0.4); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .quiz-title { font-size: 13px; font-weight: 700; color: var(--emerald); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .quiz-q { font-size: 13.5px; color: #fff; font-weight: 500; }
+  .quiz-opts { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .opt-btn { text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 13px; cursor: pointer; }
+  .opt-btn:hover { border-color: var(--cyan); }
+  .opt-btn.correct { border-color: var(--emerald); background: rgba(52,211,153,0.16); color: #fff; }
+  .opt-btn.wrong { border-color: var(--rose); background: rgba(251,113,133,0.16); color: #fff; }
+  .quiz-feedback { font-size: 12.5px; padding: 7px 9px; border-radius: 7px; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.35); color: #bbf7d0; }
+  .quiz-feedback.no { background: rgba(251,113,133,0.12); border: 1px solid rgba(251,113,133,0.35); color: #fecdd3; }
+  .bottombar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px; }
+  .kbd-hint { font-size: 12px; color: var(--muted); }
+  .modal-mask { position: fixed; inset: 0; background: rgba(4,7,14,0.84); display: none; align-items: center; justify-content: center; z-index: 99; padding: 14px; }
+  .modal-mask.open { display: flex; }
+  .modal-box { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; max-width: 900px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .glossary-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 12.5px; display: flex; flex-direction: column; gap: 5px; cursor: pointer; }
+  .glossary-card .g-title { font-size: 14px; font-weight: 700; color: var(--violet); }
+
+/* === 统一阅读顺序与焦点引导层（2026-12-17 升级） === */
+.focus-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; background: #0f1b2e; border: 1px solid #334e7a; border-radius: 10px;
+  padding: 8px 12px; font-size: 13px;
+}
+.focus-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.f-btn {
+  padding: 5px 11px; border-radius: 999px; border: 1px solid #334e7a;
+  background: #162238; color: #93a4bf; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  transition: all 0.15s;
+}
+.f-btn:hover { border-color: #38bdf8; color: #fff; }
+.f-btn.active { background: #38bdf8; color: #06101c; border-color: #38bdf8; box-shadow: 0 0 12px rgba(56,189,248,0.35); }
+.zone-tag {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800;
+  letter-spacing: 0.3px; padding: 3px 10px; border-radius: 6px; width: fit-content;
+  margin-bottom: 2px;
+}
+.zone-tag.z1 { background: rgba(56,189,248,0.18); color: #38bdf8; border: 1px solid rgba(56,189,248,0.45); }
+.zone-tag.z2 { background: rgba(251,191,36,0.16); color: #fbbf24; border: 1px solid rgba(251,191,36,0.45); }
+.zone-tag.z3 { background: rgba(52,211,153,0.16); color: #34d399; border: 1px solid rgba(52,211,153,0.45); }
+/* 聚焦模式视觉层次：当前焦点高亮，其余温和退后不抢眼 */
+body.focus-1 #right-panel { border-color: #38bdf8 !important; box-shadow: 0 0 0 2px rgba(56,189,248,0.28); }
+body.focus-1 main.stage-grid > section:first-child { opacity: 0.72; transition: opacity 0.2s; }
+body.focus-1 main.stage-grid > section:first-child:hover { opacity: 1; }
+body.focus-1 #right-panel .quiz-box { opacity: 0.65; }
+body.focus-1 #right-panel .quiz-box:hover { opacity: 1; }
+
+body.focus-2 main.stage-grid > section:first-child { border-color: #fbbf24 !important; box-shadow: 0 0 0 2px rgba(251,191,36,0.32); }
+body.focus-2 #right-panel { opacity: 0.7; transition: opacity 0.2s; }
+body.focus-2 #right-panel:hover { opacity: 1; }
+
+body.focus-3 #right-panel .quiz-box { border-color: #34d399 !important; box-shadow: 0 0 0 2px rgba(52,211,153,0.4); opacity: 1 !important; }
+body.focus-3 #right-panel .step-box { opacity: 0.35; filter: blur(0.4px); transition: all 0.2s; }
+body.focus-3 #right-panel .step-box:hover { opacity: 0.95; filter: none; }
+body.focus-3 main.stage-grid > section:first-child { opacity: 0.55; }
+
+/* 手机端优先把 Step 1（讲人话）放在最上面，再看 Step 2 动画 */
+@media (max-width: 980px) {
+  .stage-grid { display: flex !important; flex-direction: column; }
+  #right-panel { order: -1; }
+}
+.home-link {
+  text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 10px; border-radius: 8px; border: 1px solid #38bdf8;
+  background: rgba(56,189,248,0.12); color: #38bdf8; font-size: 12.5px; font-weight: 700;
+}
+.home-link:hover { background: #38bdf8; color: #06101c; }
+.next-lec-link {
+  text-decoration: none; padding: 6px 12px; border-radius: 8px;
+  background: #34d399; color: #051610; font-size: 13px; font-weight: 700;
+}
+.next-lec-link:hover { filter: brightness(1.08); }
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">04 · 电路基础小包：功率、相位角与相量图入门</span>
+      <span class="pill">骨架：由具体到抽象</span>
+      <span class="pill amber" id="scene-badge">第 1 幕 / 共 4 幕</span>
+    </div>
+    <div class="top-actions">
+      <div class="scene-dots" id="scene-dots"></div>
+      <button class="btn" id="btn-overview">第一轮速览 / 公式卡</button>
+      <span class="pill emerald" id="score-pill">自测 0/4（≥3 过关）</span>
+    </div>
+  </header>
+
+  <section class="headline">
+    <h1 id="scene-title">加载中…</h1>
+    <div class="hook" id="scene-hook"></div>
+  </section>
+
+  <main class="stage-grid">
+    <section class="card">
+      <div class="card-head"><div class="badge-row" id="stage-badges"></div></div>
+      <div class="svg-wrap"><svg id="stage-svg" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div class="param-bar" id="param-bar" style="display:none;"></div>
+      <div class="narration">
+        <div class="who" id="narration-who">现在谁在动：—</div>
+        <div class="why" id="narration-why">为什么：—</div>
+      </div>
+      <div class="anim-controls">
+        <div class="anim-row">
+          <div class="anim-btns">
+            <button class="btn" id="btn-step-back">⏮ 上一步</button>
+            <button class="btn primary" id="btn-play">▶ 播放</button>
+            <button class="btn" id="btn-step-fwd">⏭ 下一步</button>
+          </div>
+          <div class="speed-wrap">
+            <span>速度</span>
+            <input type="range" id="speed-slider" min="1.5" max="4.0" step="0.5" value="2.0">
+            <span id="speed-val">2.0 秒/格</span>
+          </div>
+        </div>
+        <div class="anim-row">
+          <div class="scrub-wrap">
+            <span id="step-indicator">格 1/4</span>
+            <input type="range" id="scrub-slider" min="0" max="100" step="1" value="0">
+            <span id="time-indicator">t = 0.00</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="card" id="right-panel"></section>
+  </main>
+
+  <footer class="bottombar">
+    <button class="btn" id="btn-prev-scene">← 上一幕</button>
+    <span class="kbd-hint">快捷键：← / → 切幕，空格 播放/暂停 ｜ 专治“看不懂超前滞后、有功无功、相量图怎么摆”</span>
+    <button class="btn primary" id="btn-next-scene">下一幕 →</button>
+  </footer>
+</div>
+
+<div class="modal-mask" id="overview-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong style="font-size:17px;color:#fff;">第一轮速览（10 分钟补齐电机课最缺的 4 块电路砖）</strong>
+      <button class="btn primary" id="btn-close-overview">回到讲义</button>
+    </div>
+    <div class="card-grid" id="glossary-grid"></div>
+  </div>
+</div>
+
+<script>
+function el(tag, attrs = {}, text = "") {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text) n.textContent = text;
+  return n;
+}
+function deg2rad(d) { return d * Math.PI / 180; }
+function addArrowDefs(svg) {
+  const defs = el("defs");
+  const cols = { cyan: "#38bdf8", amber: "#fbbf24", emerald: "#34d399", rose: "#fb7185", violet: "#a78bfa", muted: "#93a4bf", white: "#fff" };
+  for (const [k, c] of Object.entries(cols)) {
+    const m = el("marker", { id: "arr-" + k, viewBox: "0 0 10 10", refX: "8", refY: "5", markerWidth: "6", markerHeight: "6", orient: "auto-start-reverse" });
+    m.appendChild(el("path", { d: "M 0 1.5 L 9 5 L 0 8.5 z", fill: c }));
+    defs.appendChild(m);
+  }
+  svg.appendChild(defs);
+}
+function drawArrow(svg, x1, y1, x2, y2, c, w = 2.6, dashed = false) {
+  const map = { cyan: "#38bdf8", amber: "#fbbf24", emerald: "#34d399", rose: "#fb7185", violet: "#a78bfa", muted: "#93a4bf", white: "#fff" };
+  const a = { x1, y1, x2, y2, stroke: map[c] || c, "stroke-width": w, "stroke-linecap": "round", "marker-end": `url(#arr-${c})` };
+  if (dashed) a["stroke-dasharray"] = "5 4";
+  svg.appendChild(el("line", a));
+}
+function drawLabel(svg, x, y, txt, color = "#e6edf7", size = 13, anchor = "middle", weight = "600") {
+  return svg.appendChild(el("text", { x, y, fill: color, "font-size": size, "text-anchor": anchor, "font-weight": weight, "font-family": "sans-serif" }, txt));
+}
+
+const SCENES = [
+  {
+    id: 1,
+    shortTitle: "电感滞后90° vs 电容超前90°",
+    title: "第 1 幕 · 为什么电感“滞后 90°”、电容“超前 90°”？（告别死记硬背）",
+    hook: "电感像笨重的大飞轮（电流慢半拍）；电容像蓄水池（水先冲进去，水位才涨起来）！",
+    badges: [{ text: "设计 SVG", cls: "" }, { text: "教材通识 · 已核实问答记录 144 行", cls: "emerald" }],
+    stepsCount: 3,
+    stepLabels: ["1. 纯电阻：同起同落(0°)", "2. 纯电感：电流滞后 90°", "3. 纯电容：电流超前 90°"],
+    glossary: { term: "超前 / 滞后 90°", oneLine: "电感电流滞后电压 90°（惯性）；电容电流超前电压 90°（先充电）。", io: "元件性质 → 电流相对电压的相位角", anchor: "问答记录 2026-12-16" },
+    params: { type: "toggle", key: "elem", label: "切换元件，盯着波峰谁先到：", options: [
+      { v: "L", t: "电感 L（滞后 90°）" },
+      { v: "C", t: "电容 C（超前 90°）" },
+      { v: "R", t: "电阻 R（同相 0°）" }
+    ] },
+    stepsContent: [
+      {
+        label: "① 先讲大白话：啥叫“超前 / 滞后”？",
+        body: `交流电压和交流电流都是上下起伏的波浪。谁先爬到波峰，谁就叫<strong>超前</strong>；谁晚一步才爬到波峰，谁就叫<strong>滞后</strong>！画成逆时针旋转的时钟指针（相量），<strong>逆时针排在前面 = 超前</strong>，顺时针排在后面 = 滞后。`
+      },
+      {
+        label: "② 为什么电感电流滞后、电容电流超前？（一辈子忘不了的比喻）",
+        cls: "gold",
+        body: `• <strong>电感 L（电机绕组线圈）：</strong>线圈靠磁场储能，像一个笨重的飞轮，最讨厌电流突变！你把电压一加上去，电流慢半拍才一点点涨起来 ⇒ <strong>电感电流滞后电压 90°</strong>。<br>
+        • <strong>电容 C（同步机过励等效）：</strong>电容像水桶，必须先把水流（电流）冲进去充电，桶里水位（电压）才会涨起来 ⇒ <strong>电容电流超前电压 90°</strong>！`
+      }
+    ],
+    quiz: {
+      q: "【检查题 1】同步电动机过励时对电网呈“容性”，请问此时定子电流相对端电压是超前还是滞后？",
+      options: ["A. 滞后端电压", "B. 超前端电压（因为像电容一样，电流跑在电压前面）", "C. 同相位"],
+      ans: 1,
+      explain: "选 B！记住“电感滞后、电容超前”，以后所有电机题的容性/感性方向瞬间秒判！"
+    },
+    narrate(t, p) {
+      if (p.elem === "L") return { who: "蓝线(电压 u)先到波峰，红线(电流 i)晚了四分之一周期(90°)才到波峰！", why: "电感线圈要建磁场，像飞轮有惯性，电流永远慢电压半拍（感性滞后）。" };
+      if (p.elem === "C") return { who: "绿线(电流 i)先冲到波峰，蓝线(电压 u)晚 90° 才涨到波峰！", why: "电容必须先往里充电（电流先到），两端电压才会慢慢建起来（容性超前）。" };
+      return { who: "蓝线(电压)和黄线(电流)一模一样同起同落，相位差 = 0°", why: "纯电阻只管发热不储能，给多少电压立刻出多少电流。" };
+    },
+    render(svg, t, p) {
+      svg.appendChild(el("rect", { x: 16, y: 14, width: 608, height: 372, rx: 10, fill: "#0e1729", stroke: "#2a3c5f" }));
+      const phase = p.elem === "L" ? -90 : (p.elem === "C" ? 90 : 0);
+      const iCol = p.elem === "L" ? "#fb7185" : (p.elem === "C" ? "#34d399" : "#fbbf24");
+      const iName = p.elem === "L" ? "滞后90°" : (p.elem === "C" ? "超前90°" : "同相0°");
+      drawLabel(svg, 320, 40, `旋转相量（左）与时间波形（右）联动：当前 ${iName}`, "#fff", 14.5);
+
+      // 左侧相量圆
+      const cx = 140, cy = 210, R = 82;
+      svg.appendChild(el("circle", { cx, cy, r: R, fill: "#0a111f", stroke: "#2a3c5f", "stroke-width": 1.6 }));
+      const baseAng = t * 360;
+      const uRad = deg2rad(-baseAng);
+      const iRad = deg2rad(-(baseAng + phase));
+      drawArrow(svg, cx, cy, cx + Math.cos(uRad)*R, cy + Math.sin(uRad)*R, "cyan", 3.2);
+      drawLabel(svg, cx + Math.cos(uRad)*(R+16), cy + Math.sin(uRad)*(R+16), "U̇", "#38bdf8", 14);
+      drawArrow(svg, cx, cy, cx + Math.cos(iRad)*(R*0.78), cy + Math.sin(iRad)*(R*0.78), p.elem === "L" ? "rose" : (p.elem === "C" ? "emerald" : "amber"), 3.2);
+      drawLabel(svg, cx + Math.cos(iRad)*(R*0.78+16), cy + Math.sin(iRad)*(R*0.78+16), "İ", iCol, 14);
+      drawLabel(svg, cx, 330, "逆时针旋转：谁在前谁超前", "#93a4bf", 12);
+
+      // 右侧波形图
+      const wx = 270, wy = 210, ww = 330;
+      svg.appendChild(el("line", { x1: wx, y1: wy, x2: wx + ww, y2: wy, stroke: "#475569" }));
+      let pu = "", pi = "";
+      for (let k = 0; k <= 80; k++) {
+        const x = wx + (k / 80) * ww;
+        const a = baseAng + k * 4.5;
+        const yu = wy - Math.sin(deg2rad(a)) * 82;
+        const yi = wy - Math.sin(deg2rad(a + phase)) * 64;
+        pu += (k === 0 ? "M " : " L ") + x.toFixed(1) + " " + yu.toFixed(1);
+        pi += (k === 0 ? "M " : " L ") + x.toFixed(1) + " " + yi.toFixed(1);
+      }
+      svg.appendChild(el("path", { d: pu, fill: "none", stroke: "#38bdf8", "stroke-width": 2.6 }));
+      svg.appendChild(el("path", { d: pi, fill: "none", stroke: iCol, "stroke-width": 2.6 }));
+      drawLabel(svg, 435, 330, `蓝线 = 电压 u(t)   |   彩色线 = 电流 i(t)（${iName}）`, iCol, 12.5);
+    }
+  },
+  {
+    id: 2,
+    shortTitle: "有功P / 无功Q / 功率因数",
+    title: "第 2 幕 · 有功功率 P、无功功率 Q 到底是什么？—— 一杯啤酒全秒懂！",
+    hook: "有功 P 是真能喝的啤酒（干活+发热，含铁耗！）；无功 Q 是泡沫（建磁场来回倒腾，不干活但占杯子）！",
+    badges: [{ text: "设计 SVG", cls: "" }, { text: "已核实 · 旧卷判断 1（铁耗归属）", cls: "emerald" }],
+    stepsCount: 3,
+    stepLabels: ["1. 啤酒=有功P(干活+发热)", "2. 泡沫=无功Q(建磁场)", "3. 功率因数 cosφ = P / S"],
+    glossary: { term: "功率三角形 (P, Q, S) 与 cosφ", oneLine: "P=UIcosφ(干活+铁铜耗)，Q=UIsinφ(建磁场)，cosφ=P/S 越近 1 越省线。", io: "U、I、φ → P、Q、S", anchor: "教材通识；旧卷判断1" },
+    params: { type: "slider", key: "phiDeg", label: "手调相位角 φ（看泡沫 Q 怎么挤占杯子容量 S）：", min: 0, max: 75, step: 5, unit: "°", defaultVal: 35, linkTime: false },
+    stepsContent: [
+      {
+        label: "① 一杯啤酒秒懂 P、Q、S（告别抽像名词）",
+        body: `• <strong>有功功率 P = U·I·cosφ（单位 W，瓦）：</strong>实打实的啤酒！干机械活（P₂）和<strong>所有发热损耗（铜耗 + 铁耗 = 磁滞+涡流）</strong>全都是有功功率！<br>
+        • <strong>无功功率 Q = U·I·sinφ（单位 var，乏）：</strong>杯子上面的泡沫！它不干活也不发热，专门用来在电网和电机线圈之间<strong>来回搬运能量建立磁场</strong>。<br>
+        • <strong>视在功率 S = U·I（单位 VA，伏安）：</strong>整只杯子的容积（S² = P² + Q²）。`
+      },
+      {
+        label: "② 顺手打通你的旧卷判断 1（铁耗为什么记 C 的心结）",
+        cls: "gold",
+        body: `铁芯在交流磁场里反复磁化产生<strong>磁滞损耗 + 涡流损耗 = 铁耗 p<sub>Fe</sub></strong>。铁耗最终全变成了铁芯发热 ⇒ 它在电路图里画成一个<strong>电阻 R<sub>m</sub></strong>，消耗的是<strong>有功功率 P</strong>！而建主磁场画成电感 <strong>X<sub>m</sub></strong>，占的是<strong>无功功率 Q</strong>。`
+      },
+      {
+        label: "③ 功率因数 cos φ 是什么？为什么电网爱同步机过励？",
+        body: `<div class="eq-block">cos φ = <span class="frac"><span class="num">P（真啤酒）</span><span class="den">S（整杯容积）</span></span></div>
+        cos φ 越接近 1，泡沫越少、电线里跑的废电流越少！工厂里一堆异步电机全是电感（吸无功），旁边挂一台<strong>过励同步机（像电容发无功）</strong>就能把泡沫抵消掉，帮电网提高功率因数！`
+      }
+    ],
+    quiz: {
+      q: "【检查题 2 · 串通判断 1】在电机等效电路和功率平衡中，铁芯损耗（磁滞损耗 + 涡流损耗）属于有功功率还是无功功率？",
+      options: [
+        "A. 属于有功功率（它实实在在把电能转化成了铁芯发热，等效电路里用电阻 Rm 表示）",
+        "B. 属于无功功率（因为跟磁场有关）",
+        "C. 既不算有功也不算无功"
+      ],
+      ans: 0,
+      explain: "选 A！凡是真正发热或做功消耗掉的都是有功功率（铁耗、铜耗、机械输出）；只有来回吞吐建立磁场不消耗掉的才是无功功率！"
+    },
+    narrate(t, p) {
+      const cos = Math.cos(deg2rad(p.phiDeg)).toFixed(2);
+      return {
+        who: `当前相位角 φ = ${p.phiDeg}°：功率因数 cosφ = ${cos}（斜边 S 固定，越往下压 P 越多、泡沫 Q 越少）`,
+        why: `φ = 0° 时整杯都是啤酒（cosφ = 1，最省电流）；φ 越大，杯子里泡沫 Q 占得越多！`
+      };
+    },
+    render(svg, t, p) {
+      svg.appendChild(el("rect", { x: 16, y: 14, width: 608, height: 372, rx: 10, fill: "#0e1729", stroke: "#2a3c5f" }));
+      const phi = p.phiDeg;
+      const rad = deg2rad(phi);
+      const S = 185, P = S * Math.cos(rad), Q = S * Math.sin(rad);
+      drawLabel(svg, 320, 42, `功率三角形（左）与啤酒杯类比（右）：cos(${phi}°) = ${Math.cos(rad).toFixed(2)}`, "#fff", 14);
+
+      // 左侧直角功率三角形
+      const ox = 85, oy = 315;
+      drawArrow(svg, ox, oy, ox + P, oy, "emerald", 3.5);
+      drawLabel(svg, ox + P/2, oy + 22, `有功 P = ${(Math.cos(rad)*100).toFixed(0)}%`, "#34d399", 13);
+      if (Q > 6) {
+        drawArrow(svg, ox + P, oy, ox + P, oy - Q, "amber", 3);
+        drawLabel(svg, ox + P + 12, oy - Q/2 + 4, `无功 Q = ${(Math.sin(rad)*100).toFixed(0)}%`, "#fbbf24", 12.5, "start");
+      }
+      drawArrow(svg, ox, oy, ox + P, oy - Q, "cyan", 3);
+      drawLabel(svg, ox + P/2 - 24, oy - Q/2 - 12, "视在 S=100%", "#38bdf8", 12.5);
+      drawLabel(svg, ox + 36, oy - 12, `φ=${phi}°`, "#a78bfa", 12);
+
+      // 右侧啤酒杯可视化
+      const bx = 450, by = 95, bw = 110, bh = 220;
+      const beerH = bh * Math.cos(rad);
+      const foamH = bh - beerH;
+      svg.appendChild(el("rect", { x: bx, y: by, width: bw, height: bh, rx: 10, fill: "#13223b", stroke: "#94a3b8", "stroke-width": 2.5 }));
+      svg.appendChild(el("rect", { x: bx + 3, y: by + 3, width: bw - 6, height: Math.max(0, foamH - 3), rx: 6, fill: "#fef3c7", opacity: 0.85 }));
+      svg.appendChild(el("rect", { x: bx + 3, y: by + foamH, width: bw - 6, height: Math.max(0, beerH - 3), rx: 6, fill: "#d97706" }));
+      drawLabel(svg, bx + bw/2, by + foamH/2 + 4, foamH > 20 ? "泡沫 Q(磁场)" : "", "#78350f", 11.5);
+      drawLabel(svg, bx + bw/2, by + foamH + beerH/2 + 4, "啤酒 P(干活)", "#fff", 12.5);
+      drawLabel(svg, bx + bw/2, by + bh + 22, "杯子总容积 = S", "#38bdf8", 12);
+    }
+  },
+  {
+    id: 3,
+    shortTitle: "三相对称 120° 怎么合成旋转磁场",
+    title: "第 3 幕 · 为什么电网非要拉“三根火线（120°）”？",
+    hook: "单相电只会原地来回抖（自己起动不了）；三相对称互差 120° 一叠加，自动合成稳稳转圈的磁场！",
+    badges: [{ text: "设计 SVG", cls: "" }, { text: "已核实 · 旧卷判断 3, 5", cls: "emerald" }],
+    stepsCount: 3,
+    stepLabels: ["1. 三相对称三要素", "2. 合成矢量匀速画圆", "3. 对调两相立刻反转"],
+    glossary: { term: "三相对称与圆形旋转磁场", oneLine: "幅值等、频率同、相位互差120°；合成空间矢量幅值恒定匀速画圆。", io: "三相电流 → 圆形旋转磁场", anchor: "旧卷判断 3, 5" },
+    stepsContent: [
+      {
+        label: "① 什么叫“三相对称”？（考场默写标准答案）",
+        body: `<strong>幅值相等、频率相同、相位互差 120°</strong>（即 A 相 0°、B 相 −120°、C 相 −240°）。缺任何一条（不对称），合成磁场就会压扁成<strong>椭圆旋转磁场</strong>！`
+      },
+      {
+        label: "② 为什么三根静止不动的线圈，能变出“旋转”的磁场？",
+        cls: "gold",
+        body: `就像体育场里观众原地起立坐下，只要按顺序错开 120° 起立，就会滚出一道绕着场子跑的人浪！把三个脉动磁场按矢量首尾相加，总箭头长度永远不变（等于单相最大值的 1.5 倍），匀速绕圆心旋转！`
+      }
+    ],
+    quiz: {
+      q: "【检查题 3 · 旧卷判断 3 & 5】如果三相异步电动机的三相对称电源中有一相电压偏低（不对称），气隙里会产生什么磁场？",
+      options: ["A. 依然是标准圆形旋转磁场", "B. 椭圆形旋转磁场", "C. 静止不动的直流磁场"],
+      ans: 1,
+      explain: "选 B！三相对称绕组 + 三相对称电流才能出圆形旋转磁场；只要不对称，磁场就会畸变成椭圆形。"
+    },
+    narrate(t) {
+      const ang = Math.round(t * 360);
+      return {
+        who: `当前电角度 ${ang}°：A、B、C 三相脉动分量在各自轴上伸缩，白色合成大箭头却匀速画出一个正圆！`,
+        why: `三相对称 120° 让三个原地抖动的磁场合成一个大小恒定、方向匀速转动的圆形旋转磁场。`
+      };
+    },
+    render(svg, t) {
+      svg.appendChild(el("rect", { x: 16, y: 14, width: 608, height: 372, rx: 10, fill: "#0e1729", stroke: "#2a3c5f" }));
+      drawLabel(svg, 320, 40, "三相对称 120° → 合成圆形旋转磁场", "#fff", 14.5);
+      const cx = 320, cy = 215, R = 125;
+      svg.appendChild(el("circle", { cx, cy, r: R, fill: "#0a111f", stroke: "#2a3c5f", "stroke-dasharray": "4 4" }));
+      const wt = t * 360;
+      const axes = [
+        { name: "A相(0°)", deg: 0, col: "cyan", hex: "#38bdf8" },
+        { name: "B相(120°)", deg: 120, col: "amber", hex: "#fbbf24" },
+        { name: "C相(240°)", deg: 240, col: "rose", hex: "#fb7185" }
+      ];
+      axes.forEach(a => {
+        const rad = deg2rad(-a.deg);
+        svg.appendChild(el("line", { x1: cx - Math.cos(rad)*110, y1: cy - Math.sin(rad)*110, x2: cx + Math.cos(rad)*110, y2: cy + Math.sin(rad)*110, stroke: "rgba(147,164,191,0.22)" }));
+        const val = Math.cos(deg2rad(wt - a.deg)) * 82;
+        drawArrow(svg, cx, cy, cx + Math.cos(rad)*val, cy + Math.sin(rad)*val, a.col, 2.4);
+        drawLabel(svg, cx + Math.cos(rad)*142, cy + Math.sin(rad)*142, a.name, a.hex, 12);
+      });
+      // 合成大箭头 (严格匀速画圆，半径 1.5 * 82 = 123)
+      const sRad = deg2rad(-wt);
+      drawArrow(svg, cx, cy, cx + Math.cos(sRad)*123, cy + Math.sin(sRad)*123, "emerald", 3.8);
+      drawLabel(svg, cx + Math.cos(sRad)*123, cy + Math.sin(sRad)*123 - 10, "合成磁场", "#34d399", 13);
+    }
+  },
+  {
+    id: 4,
+    shortTitle: "相量图入门：U、I、E0 怎么摆",
+    title: "第 4 幕 · 相量图入门：拿到题目，U̇、İ、Ė₀ 到底怎么摆？",
+    hook: "就记住三条规矩：① 逆时针=超前；② 乘以 +j = 逆时针转 90°；③ 电动机 E₀ 落后 U！",
+    badges: [{ text: "设计 SVG", cls: "" }, { text: "直连第 ① 份同步机第 6 幕", cls: "emerald" }],
+    stepsCount: 3,
+    stepLabels: ["1. 定基准 U̇（水平或任意）", "2. 看性质画 İ（容逆感顺）", "3. 乘 j 转 90° 闭环求 Ė₀"],
+    glossary: { term: "相量图作图三条铁律", oneLine: "逆时针超前；+j 逆时针转90°、−j 顺时针转90°；电动机 E₀ 滞后 U。", io: "电压方程 U̇ = Ė₀ + jXsİ → 相量三角形", anchor: "直连同步机讲义第6幕" },
+    stepsContent: [
+      {
+        label: "① 考场画相量图万能 3 条铁律（记熟就能画遍全书！）",
+        cls: "gold",
+        body: `1. <strong>方向铁律：</strong>逆时针旋转 = <strong>超前</strong>（容性电流往逆时针画）；顺时针 = <strong>滞后</strong>（感性电流往顺时针画）。<br>
+        2. <strong>虚数 j 铁律：</strong>看到 <strong>+j·İ</strong> ⇒ 把 İ 箭头<strong>逆时针拧 90°</strong>；看到 <strong>−j·İ</strong> ⇒ <strong>顺时针拧 90°</strong>！<br>
+        3. <strong>首尾相连加法：</strong>U̇ = Ė₀ + jX<sub>s</sub>İ 就是先画 Ė₀，再从 Ė₀ 箭尖接上 jX<sub>s</sub>İ，最后连回 U̇ 箭尖！`
+      },
+      {
+        label: "② 一句话衔接同步机第 6 幕",
+        body: `掌握了这 3 条，现在回去看第 ① 份《同步电机原理》第 6 幕的<strong>旧卷选择 5（ψ = φ + θ）</strong>和<strong>简答 1（Ė<sub>Q</sub> = U̇ − jİx<sub>q</sub>）</strong>，每一步为什么往哪边转 90° 你全都能自己推出来！`
+      }
+    ],
+    quiz: {
+      q: "【检查题 4 · j 旋转实操】如果电流相量 İ 指向正上方（12 点钟方向），那么压降向量 +j X_s İ 和 −j X_s İ 分别指向哪里？",
+      options: [
+        "A. +jXsİ 指正左（9点钟，逆时针90°）；−jXsİ 指正右（3点钟，顺时针90°）",
+        "B. +jXsİ 指正右（3点钟）；−jXsİ 指正左（9点钟）",
+        "C. 两者都指向正下方（6点钟）"
+      ],
+      ans: 0,
+      explain: "选 A！+j 永远是逆时针转 90°，−j 永远是顺时针转 90°。画简答 1 时 −jİx_q 就是把 İ 顺时针拧 90°！"
+    },
+    narrate(t) {
+      const s = Math.min(2, Math.floor(t * 3));
+      const m = [
+        ["第 1 步：把参考电压 U̇ 水平向右画在 3 点钟位置", "先定死一个参照物，其他箭头都相对它来摆。"],
+        ["第 2 步：若为过励（容性），İ 逆时针超前 φ 画到右上方；若为感性，顺时针画到右下方", "超前逆时针，滞后顺时针，绝不画反！"],
+        ["第 3 步：从 U̇ 末端顺时针 90° 画 −jXsİ，落点连原点就是滞后 U̇ 的 Ė₀！", "矢量三角形 U̇ = Ė₀ + jXsİ 瞬间闭环！"]
+      ];
+      return { who: m[s][0], why: m[s][1] };
+    },
+    render(svg, t) {
+      const s = Math.min(2, Math.floor(t * 3));
+      svg.appendChild(el("rect", { x: 16, y: 14, width: 608, height: 372, rx: 10, fill: "#0e1729", stroke: "#2a3c5f" }));
+      drawLabel(svg, 320, 42, `相量图入门演示（水平 U̇ 基准 · 第 ${s+1}/3 步）`, "#fff", 14.5);
+      const ox = 175, oy = 215;
+      // U 水平向右
+      drawArrow(svg, ox, oy, ox + 210, oy, "cyan", 3.4);
+      drawLabel(svg, ox + 222, oy + 5, "U̇ (基准)", "#38bdf8", 14, "start");
+      if (s >= 1) {
+        // I 逆时针超前 30°
+        drawArrow(svg, ox, oy, ox + 135, oy - 78, "emerald", 3);
+        drawLabel(svg, ox + 142, oy - 82, "İ (容性超前 φ)", "#34d399", 13, "start");
+        // 感性参考虚线
+        drawArrow(svg, ox, oy, ox + 120, oy + 70, "muted", 1.8, true);
+        drawLabel(svg, ox + 128, oy + 78, "若感性则滞后画下面", "#93a4bf", 11.5, "start");
+      }
+      if (s >= 2) {
+        // -jXsI 从 U 末端顺时针转90° (I 在 -30° SVG角, 顺时针90° => +60° SVG角)
+        const ex = ox + 210 + 95 * Math.cos(deg2rad(60));
+        const ey = oy + 95 * Math.sin(deg2rad(60));
+        drawArrow(svg, ox + 210, oy, ex, ey, "violet", 2.6, true);
+        drawLabel(svg, ex + 8, (oy + ey)/2, "−jXsİ (顺转90°)", "#a78bfa", 12, "start");
+        drawArrow(svg, ox, oy, ex, ey, "amber", 3.2);
+        drawLabel(svg, ex + 10, ey + 14, "Ė₀ (滞后 U̇ 功角 θ)", "#fbbf24", 13, "start");
+      }
+    }
+  }
+];
+
+const state = { sceneIdx: 0, playing: false, t: 0, secPerStep: 2.0, lastTs: 0, params: { elem: "L", phiDeg: 35 }, answers: {} };
+const els = {
+  dots: document.getElementById("scene-dots"), badge: document.getElementById("scene-badge"),
+  scorePill: document.getElementById("score-pill"), title: document.getElementById("scene-title"),
+  hook: document.getElementById("scene-hook"), stageBadges: document.getElementById("stage-badges"),
+  svg: document.getElementById("stage-svg"), paramBar: document.getElementById("param-bar"),
+  who: document.getElementById("narration-who"), why: document.getElementById("narration-why"),
+  btnBack: document.getElementById("btn-step-back"), btnPlay: document.getElementById("btn-play"),
+  btnFwd: document.getElementById("btn-step-fwd"), speedSlider: document.getElementById("speed-slider"),
+  speedVal: document.getElementById("speed-val"), stepInd: document.getElementById("step-indicator"),
+  scrub: document.getElementById("scrub-slider"), timeInd: document.getElementById("time-indicator"),
+  rightPanel: document.getElementById("right-panel"), btnPrevScene: document.getElementById("btn-prev-scene"),
+  btnNextScene: document.getElementById("btn-next-scene"), modal: document.getElementById("overview-modal"),
+  btnOverview: document.getElementById("btn-overview"), btnCloseOverview: document.getElementById("btn-close-overview"),
+  glossaryGrid: document.getElementById("glossary-grid")
+};
+function currentScene() { return SCENES[state.sceneIdx]; }
+function updateScorePill() {
+  const ok = Object.values(state.answers).filter(a => a.correct).length;
+  const done = Object.keys(state.answers).length;
+  els.scorePill.textContent = `自测 ${ok}/4（已答 ${done}，≥3 过关）`;
+  els.scorePill.className = "pill " + (ok >= 3 ? "emerald" : "amber");
+}
+function renderDots() {
+  els.dots.innerHTML = "";
+  SCENES.forEach((sc, idx) => {
+    const b = document.createElement("button");
+    b.className = "dot-btn" + (idx === state.sceneIdx ? " active" : "") + (state.answers[sc.id]?.correct ? " done" : "");
+    b.textContent = sc.id; b.onclick = () => gotoScene(idx); els.dots.appendChild(b);
+  });
+}
+function renderGlossaryModal() {
+  els.glossaryGrid.innerHTML = "";
+  SCENES.forEach((sc, idx) => {
+    const d = document.createElement("div"); d.className = "glossary-card";
+    d.innerHTML = `<div class="g-title">第 ${sc.id} 幕 · ${sc.glossary.term}</div><div>${sc.glossary.oneLine}</div><div style="color:var(--muted);">${sc.glossary.anchor}</div>`;
+    d.onclick = () => { els.modal.classList.remove("open"); gotoScene(idx); };
+    els.glossaryGrid.appendChild(d);
+  });
+}
+function renderParamBar() {
+  const sc = currentScene(); els.paramBar.innerHTML = ""; els.paramBar.style.display = "none";
+  if (!sc.params) return;
+  els.paramBar.style.display = "flex";
+  const lbl = document.createElement("label"); lbl.textContent = sc.params.label; els.paramBar.appendChild(lbl);
+  if (sc.params.type === "toggle") {
+    sc.params.options.forEach(opt => {
+      const b = document.createElement("button");
+      b.className = "btn" + (state.params[sc.params.key] === opt.v ? " active-tab" : "");
+      b.textContent = opt.t;
+      b.onclick = () => { state.params[sc.params.key] = opt.v; renderParamBar(); renderFrame(state.t); };
+      els.paramBar.appendChild(b);
+    });
+  } else if (sc.params.type === "slider") {
+    const inp = document.createElement("input");
+    inp.type = "range"; inp.min = sc.params.min; inp.max = sc.params.max; inp.step = sc.params.step; inp.value = state.params[sc.params.key];
+    const v = document.createElement("strong"); v.style.color = "var(--amber)"; v.textContent = state.params[sc.params.key] + sc.params.unit;
+    inp.oninput = () => { state.params[sc.params.key] = Number(inp.value); v.textContent = inp.value + sc.params.unit; renderFrame(state.t); };
+    els.paramBar.append(inp, v);
+  }
+}
+function renderRightPanel() {
+  const sc = currentScene(); els.rightPanel.innerHTML = "";
+  sc.stepsContent.forEach(st => {
+    const box = document.createElement("div"); box.className = "step-box" + (st.cls ? " " + st.cls : "");
+    box.innerHTML = `<div class="step-label">${st.label}</div><div>${st.body}</div>`;
+    els.rightPanel.appendChild(box);
+  });
+  const qz = document.createElement("div"); qz.className = "quiz-box";
+  const saved = state.answers[sc.id];
+  qz.innerHTML = `<div class="quiz-title"><span>第 ${sc.id} 幕检查题</span>${saved ? `<span class="pill ${saved.correct ? "emerald" : "rose"}">${saved.correct ? "已答对" : "看解析"}</span>` : ""}</div><div class="quiz-q">${sc.quiz.q}</div><div class="quiz-opts"></div><div class="quiz-feedback ${saved ? "show " + (saved.correct ? "ok" : "no") : ""}">${saved ? (saved.correct ? "✓ 答对了！" : "✕ 再看看。") + sc.quiz.explain : ""}</div>`;
+  const optsEl = qz.querySelector(".quiz-opts");
+  sc.quiz.options.forEach((optTxt, idx) => {
+    const btn = document.createElement("button"); btn.className = "opt-btn";
+    if (saved) { if (idx === sc.quiz.ans) btn.classList.add("correct"); else if (idx === saved.selected && !saved.correct) btn.classList.add("wrong"); }
+    btn.textContent = optTxt;
+    btn.onclick = () => { state.answers[sc.id] = { selected: idx, correct: idx === sc.quiz.ans }; updateScorePill(); renderDots(); renderRightPanel(); };
+    optsEl.appendChild(btn);
+  });
+  els.rightPanel.appendChild(qz);
+}
+function renderFrame(t) {
+  const sc = currentScene(); const cT = Math.max(0, Math.min(1, t)); state.t = cT;
+  els.svg.innerHTML = ""; addArrowDefs(els.svg); sc.render(els.svg, cT, state.params);
+  const nar = sc.narrate(cT, state.params);
+  els.who.textContent = "现在谁在动：" + nar.who; els.why.textContent = "为什么：" + nar.why;
+  const curStep = Math.min(sc.stepsCount, Math.floor(cT * sc.stepsCount) + 1);
+  els.stepInd.textContent = `格 ${curStep}/${sc.stepsCount}`; els.scrub.value = Math.round(cT * 100); els.timeInd.textContent = `t = ${cT.toFixed(2)}`;
+}
+function renderPlayBtn() { els.btnPlay.textContent = state.playing ? "⏸ 暂停" : "▶ 播放"; }
+function gotoScene(idx) {
+  state.sceneIdx = Math.max(0, Math.min(SCENES.length - 1, idx)); state.playing = false; state.t = 0.1;
+  const sc = currentScene();
+  els.badge.textContent = `第 ${sc.id} 幕 / 共 4 幕`; els.title.textContent = sc.title; els.hook.textContent = sc.hook;
+  els.stageBadges.innerHTML = sc.badges.map(b => `<span class="pill ${b.cls}">${b.text}</span>`).join("");
+  els.btnPrevScene.disabled = state.sceneIdx === 0; els.btnNextScene.disabled = state.sceneIdx === SCENES.length - 1;
+  renderDots(); renderParamBar(); renderRightPanel(); renderPlayBtn(); renderFrame(state.t);
+}
+els.btnPlay.onclick = () => { state.playing = !state.playing; if (state.playing && state.t >= 0.99) state.t = 0; state.lastTs = performance.now(); renderPlayBtn(); };
+function stepMove(dir) {
+  state.playing = false; renderPlayBtn(); const sc = currentScene();
+  const nextIdx = Math.max(0, Math.min(sc.stepsCount - 1, Math.floor(state.t * sc.stepsCount + 1e-6) + dir));
+  renderFrame((nextIdx + 0.35) / sc.stepsCount);
+}
+els.btnBack.onclick = () => stepMove(-1); els.btnFwd.onclick = () => stepMove(1);
+els.scrub.oninput = () => { state.playing = false; renderPlayBtn(); renderFrame(Number(els.scrub.value) / 100); };
+els.speedSlider.oninput = () => { state.secPerStep = Number(els.speedSlider.value); els.speedVal.textContent = `${state.secPerStep.toFixed(1)} 秒/格`; };
+els.btnPrevScene.onclick = () => gotoScene(state.sceneIdx - 1); els.btnNextScene.onclick = () => gotoScene(state.sceneIdx + 1);
+els.btnOverview.onclick = () => els.modal.classList.add("open"); els.btnCloseOverview.onclick = () => els.modal.classList.remove("open");
+els.modal.onclick = (e) => { if (e.target === els.modal) els.modal.classList.remove("open"); };
+document.addEventListener("keydown", (e) => {
+  if (els.modal.classList.contains("open")) { if (e.key === "Escape") els.modal.classList.remove("open"); return; }
+  if (e.key === "ArrowLeft") gotoScene(state.sceneIdx - 1); else if (e.key === "ArrowRight") gotoScene(state.sceneIdx + 1);
+  else if (e.key === " " && document.activeElement.tagName !== "BUTTON" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); els.btnPlay.click(); }
+});
+function tick(now) {
+  if (state.playing) {
+    const dt = (now - state.lastTs) / 1000; state.lastTs = now;
+    let nextT = state.t + dt / (currentScene().stepsCount * state.secPerStep);
+    if (nextT >= 1) { nextT = 1; state.playing = false; renderPlayBtn(); }
+    renderFrame(nextT);
+  } else { state.lastTs = now; }
+  requestAnimationFrame(tick);
+}
+renderGlossaryModal(); updateScorePill(); gotoScene(0); requestAnimationFrame(tick);
+
+/* === 阅读顺序与焦点引导脚本（2026-12-17） === */
+(function initReadingFocus() {
+  const topActions = document.querySelector(".top-actions");
+  if (topActions && !document.querySelector(".home-link")) {
+    const a = document.createElement("a");
+    a.className = "home-link";
+    a.href = "START_HERE_从这里开始.html";
+    a.textContent = "🏠 总目录（第 3/11 份）";
+    topActions.prepend(a);
+  }
+  const headline = document.querySelector(".headline");
+  if (headline && !document.querySelector(".focus-bar")) {
+    const bar = document.createElement("div");
+    bar.className = "focus-bar";
+    bar.innerHTML = `
+      <div class="focus-steps">
+        <span style="color:#fff;font-weight:700;">👀 本幕怎么看（按 1→2→3）：</span>
+        <button class="f-btn active" data-f="1">STEP 1 · 先看右栏人话</button>
+        <button class="f-btn" data-f="2">STEP 2 · 玩左栏动画</button>
+        <button class="f-btn" data-f="3">STEP 3 · 遮正文做自测</button>
+        <button class="f-btn" data-f="all">全部平铺</button>
+      </div>
+      <div style="font-size:12px;color:#93a4bf;">点按钮自动高亮当前该看的区域</div>
+    `;
+    headline.insertAdjacentElement("afterend", bar);
+    const setFocus = (mode) => {
+      document.body.classList.remove("focus-1", "focus-2", "focus-3");
+      if (mode !== "all") document.body.classList.add("focus-" + mode);
+      bar.querySelectorAll(".f-btn").forEach(b => b.classList.toggle("active", b.dataset.f === mode));
+      if (mode === "2") document.querySelector("main.stage-grid > section:first-child")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (mode === "3") document.querySelector("#right-panel .quiz-box")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+    bar.querySelectorAll(".f-btn").forEach(b => b.onclick = () => setFocus(b.dataset.f));
+    setFocus("1");
+  }
+  // 给左栏动画区加 STEP 2 标签
+  const stageHead = document.querySelector("main.stage-grid > section:first-child .card-head");
+  if (stageHead && !stageHead.querySelector(".zone-tag.z2")) {
+    const tag = document.createElement("span");
+    tag.className = "zone-tag z2";
+    tag.textContent = "STEP 2 · 动手看动画（点播放或下一步）";
+    stageHead.prepend(tag);
+  }
+  // 监听右栏重绘，自动补上 STEP 1 与 STEP 3 焦点标签
+  const rp = document.getElementById("right-panel");
+  const tagRightPanel = () => {
+    if (!rp) return;
+    if (!rp.querySelector(".zone-tag.z1")) {
+      const t1 = document.createElement("div");
+      t1.className = "zone-tag z1";
+      t1.textContent = "STEP 1 · 先从这里读（人话 + 拆公式）";
+      rp.prepend(t1);
+    }
+    const qz = rp.querySelector(".quiz-box");
+    if (qz && !qz.querySelector(".zone-tag.z3")) {
+      const t3 = document.createElement("div");
+      t3.className = "zone-tag z3";
+      t3.textContent = "STEP 3 · 闭卷做这题检验";
+      qz.prepend(t3);
+    }
+  };
+  if (rp) {
+    tagRightPanel();
+    new MutationObserver(tagRightPanel).observe(rp, { childList: true });
+  }
+  // 底部栏加“下一份讲义”入口
+  const bottombar = document.querySelector(".bottombar");
+  if (bottombar && !bottombar.querySelector(".next-lec-link")) {
+    const wrap = document.createElement("div");
+    wrap.style.display = "flex";
+    wrap.style.gap = "8px";
+    wrap.style.alignItems = "center";
+    const nextSceneBtn = document.getElementById("btn-next-scene");
+    if (nextSceneBtn) {
+      nextSceneBtn.parentNode.insertBefore(wrap, nextSceneBtn);
+      wrap.appendChild(nextSceneBtn);
+      wrap.insertAdjacentHTML("beforeend", `<a class="next-lec-link" href="01_同步电机原理_20261216.html">下一份（第 4/11 份：01 同步电机）→</a>`);
+    }
+  }
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"image_info":[{"url":"https://matrix-internal-cn.oss-cn-shanghai.aliyuncs.com/user_file_upload_tmp/2026-12-17/3bebd413-f840-4315-80fe-4ea1219b7e98.png","mime_type":"image/png","prompt":"这张转正页包含综合3和综合4。请只定位综合4（他励直流电动机，12分，六个小问）。输出四个数：[x_min, y_min, x_max, y_max]，必须是0到1归一化坐标，x向右，y向下，原点左上。请确认四个数顺序，不要输出像素坐标。并描述综合4在页面的上/下/左/右大致位置。"}]}

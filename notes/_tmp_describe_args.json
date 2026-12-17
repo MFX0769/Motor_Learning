@@ -1,0 +1,1 @@
+{"image_info":[{"url":"https://matrix-internal-cn.oss-cn-shanghai.aliyuncs.com/user_file_upload_tmp/2026-12-17/96bd3078-b4a4-4a27-9253-9e8564682d28.png","mime_type":"image/png","prompt":"请定位这张课件截图中‘隐极式同步电动机转子结构及绕组接线图’和‘凸极式同步电动机转子实物图’各自的区域。请给出归一化坐标 [x_min,y_min,x_max,y_max]（0到1，原点左上），并描述两张图里最能看出结构差异的细节。不要概括整页，只关注这两个区域。"}]}

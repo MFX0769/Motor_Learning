@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>START HERE · 《电机与拖动》12-21 重修 11 份全套交互讲义总入口</title>
+<style>
+  :root { --bg: #0b101b; --panel: #111a2b; --panel2: #162238; --border: #2a3c5f; --text: #e6edf7; --muted: #93a4bf; --cyan: #38bdf8; --amber: #fbbf24; --emerald: #34d399; --rose: #fb7185; --violet: #a78bfa; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; line-height: 1.55; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 18px 16px 36px; display: flex; flex-direction: column; gap: 16px; }
+  .hero { background: linear-gradient(120deg, rgba(56,189,248,0.16), rgba(17,26,43,0.96)); border: 1.5px solid var(--cyan); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .hero h1 { margin: 0; font-size: 22px; color: #fff; }
+  .hero p { margin: 0; font-size: 14px; color: #cbd5e1; }
+  .progress-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px; }
+  .bar-bg { flex: 1; min-width: 200px; height: 12px; background: #0a1220; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); width: 0%; transition: width 0.25s; }
+  .stage-title { font-size: 15px; font-weight: 800; color: var(--amber); margin: 6px 0 4px; display: flex; align-items: center; gap: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 12px; }
+  .lec-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; transition: all 0.15s; position: relative; }
+  .lec-card:hover { border-color: var(--cyan); transform: translateY(-1px); }
+  .lec-card.done { border-color: rgba(52,211,153,0.55); background: rgba(52,211,153,0.05); }
+  .lec-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .step-num { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(56,189,248,0.16); color: var(--cyan); border: 1px solid rgba(56,189,248,0.4); }
+  .lec-card.done .step-num { background: rgba(52,211,153,0.18); color: var(--emerald); border-color: rgba(52,211,153,0.45); }
+  .lec-title { font-size: 16px; font-weight: 700; color: #fff; }
+  .lec-desc { font-size: 13px; color: var(--muted); }
+  .lec-exam { font-size: 12.5px; color: var(--amber); background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.28); border-radius: 7px; padding: 5px 8px; }
+  .lec-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 6px; }
+  .open-btn { text-decoration: none; padding: 7px 14px; border-radius: 8px; background: var(--cyan); color: #06101c; font-size: 13px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+  .open-btn:hover { filter: brightness(1.08); }
+  .chk-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); cursor: pointer; user-select: none; }
+  .chk-label input { width: 16px; height: 16px; accent-color: var(--emerald); cursor: pointer; }
+  .quick-bar { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
+  .q-link { text-decoration: none; padding: 5px 10px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--border); color: var(--text); font-size: 12.5px; font-weight: 600; }
+  .q-link:hover { border-color: var(--amber); color: var(--amber); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <h1>🎯 从这里开始：《电机与拖动》12-21 重修 11 份全套交互讲义总路线</h1>
+    <p><strong>不用再纠结先看哪份、每页先盯哪边！</strong> 按下面 <strong>1 → 11</strong> 的顺序一路点下去；点进任意一份后，顶部都有 <strong>STEP 1 看人话 → STEP 2 玩动画 → STEP 3 遮正文自测</strong> 一键聚焦条，看完直接点右下角进入下一份。</p>
+    <div class="progress-row">
+      <strong id="prog-text" style="color:var(--emerald);font-size:14px;">已完成 0 / 11 份</strong>
+      <div class="bar-bg"><div class="bar-fill" id="prog-fill"></div></div>
+      <a class="open-btn" id="btn-next-todo" href="08_电机全景课程地图_20261217.html">从第 1 份开始 →</a>
+    </div>
+  </section>
+
+  <section class="quick-bar">
+    <strong style="color:var(--amber);">⚡ 考场大题急救直达：</strong>
+    <a class="q-link" href="01_同步电机原理_20261216.html">8分简答1：凸极过励向量图</a>
+    <a class="q-link" href="06_简答2_工作点稳定性看图_20261217.html">6分简答2：图2 A/B/C稳定性</a>
+    <a class="q-link" href="02_直流电机_符号机械特性与制动_20261216.html">6分简答3 + 12分综合4（直流）</a>
+    <a class="q-link" href="03_感应异步电机_转差T型功率流与制动_20261216.html">12分综合3（异步反接制动）</a>
+    <a class="q-link" href="00_基础原理与磁路含铁耗_20261217.html">判断1 C级清零：铁耗=磁滞+涡流</a>
+  </section>
+
+  <div id="stages-container"></div>
+</div>
+
+<script>
+const STAGES = [
+  {
+    name: "第一关 · 先打地基（约 30 分钟，手机碎片时间就能逛完）",
+    items: [
+      { id: "s1", num: "第 1 份", time: "5 分钟", title: "08 · 电机全景课程地图", file: "08_电机全景课程地图_20261217.html", desc: "零公式！先搞懂 5 大板块各自是谁、用在哪、哪 75 分必拿、哪 25 分直接跳过。", exam: "目标：建立全课程 GPS，不再越看越慌" },
+      { id: "s2", num: "第 2 份", time: "12 分钟", title: "00 · 基础原理与磁路（含铁耗专项）", file: "00_基础原理与磁路含铁耗_20261217.html", desc: "磁路=电路表兄弟、机电两条腿、铁耗=磁滞+涡流（实心铁 vs 硅钢叠片动画）。", exam: "直击旧卷：填空 1 + 选择 1/2 + 判断 1（清零 C 级）" },
+      { id: "s3", num: "第 3 份", time: "12 分钟", title: "04 · 电路基础小包：功率、相位角与相量图", file: "04_电路基础小包_功率相位角与相量图_20261216.html", desc: "电感飞轮滞后 90°、电容水桶超前 90°、啤酒与泡沫懂有功/无功、相量图 3 铁律。", exam: "直击痛点：看懂过励超前与所有相量图方向" }
+    ]
+  },
+  {
+    name: "第二关 · 三大电机主菜（核心 60+ 分全在这里！）",
+    items: [
+      { id: "s4", num: "第 4 份", time: "25 分钟", title: "01 · 同步电机原理（6 幕 + 4 张课件原图）", file: "01_同步电机原理_20261216.html", desc: "功角 θ 磁弹簧、90° 极限、凸极 Xd>Xq、FOC 电角度 θe、过励与 V 形曲线、简答 1 六步画法。", exam: "直击旧卷：选择 3/4/5 + 8 分简答 1（凸极过励向量图）" },
+      { id: "s5", num: "第 5 份", time: "25 分钟", title: "02 · 直流电机：符号、机械特性与制动（含 3 张原图）", file: "02_直流电机_符号机械特性与制动_20261216.html", desc: "8 符号与 9.55 法则、机械特性直线扒皮、弱磁飞车、三种制动能量去向、综合 4 六小问带算。", exam: "直击旧卷：填空 8/10/12 + 判断 7/8 + 6 分简答 3 + 12 分综合 4" },
+      { id: "s6", num: "第 6 份", time: "12 分钟", title: "07 · 直流起动与调速（补齐 02 剩余板块）", file: "07_直流起动与调速_20261217.html", desc: "为什么不能直接全压起动、分级切除锯齿轨迹、降压/串电阻/弱磁三种调速线族对比。", exam: "补齐直流完整闭环，联动判断 7 与简答 3" },
+      { id: "s7", num: "第 7 份", time: "25 分钟", title: "03 · 感应（异步）电机：转差、T 型电路与制动（含 3 张原图）", file: "03_感应异步电机_转差T型功率流与制动_20261216.html", desc: "“人在火车上走”破 980 vs 1000、T 型电路纯阻负载、功率流 1:s:(1-s)、综合 3 五小问全解。", exam: "直击旧卷：填空 4/6/7 + 判断 3/4/5/6 + 12 分综合 3" }
+    ]
+  },
+  {
+    name: "第三关 · 考前冲刺与章测压轴（12-18/19 补齐全部高分大题！）",
+    items: [
+      { id: "s8", num: "第 8 份", time: "10 分钟", title: "06 · 简答 2 专项：图 2 曲线识别与 A/B/C 稳定性", file: "06_简答2_工作点稳定性看图_20261217.html", desc: "内嵌旧卷图 2 转正原照！用“扰动降速看谁在右边”拆穿 B 点经典陷阱（A稳、B稳、C不稳）。", exam: "直击旧卷：6 分简答 2 满分模板" },
+      { id: "s9", num: "第 9 份", time: "15 分钟", title: "05 · 电机控制小包：单闭环、双闭环与 FOC", file: "05_电机控制小包_单闭环双闭环与FOC_20261216.html", desc: "只记框图作用不推传函：单闭环为何烧流 → 双闭环外环限幅内环卡流 → FOC 全景框图。", exam: "直击章测：同步章测 17/19 题（15 分机器人伺服选型模板）" },
+      { id: "s10", num: "第 10 份", time: "15 分钟", title: "09 · 交流绕组、旋转磁动势与坐标变换入门", file: "09_交流绕组与旋转磁动势_20261217.html", desc: "极距/槽距角/q 切披萨速算、短距分布绕组因数、单相脉振拆分、Clarke vs Park 变换。", exam: "直击章测：交流电机理论章测 18 题（含主观 13/14/15/17）" },
+      { id: "s11", num: "第 11 份", time: "15 分钟", title: "10 · 感应电机起动与调速（含 VVVF vs FOC）", file: "10_感应起动与调速_20261217.html", desc: "Y−Δ 双 1/3 铁律、绕线串电阻重载起动、三种调速与恒 U/f 原理、开环 VVVF vs FOC 对比。", exam: "直击章测：感应电机章测 29 题（15 分压轴控制对比题）" }
+    ]
+  }
+];
+
+const KEY = "kmo_motor_review_done_v1";
+let doneMap = {};
+try { doneMap = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e) {}
+
+function render() {
+  const container = document.getElementById("stages-container");
+  container.innerHTML = "";
+  const allItems = STAGES.flatMap(s => s.items);
+  const doneCount = allItems.filter(i => doneMap[i.id]).length;
+  document.getElementById("prog-text").textContent = `已完成 ${doneCount} / ${allItems.length} 份`;
+  document.getElementById("prog-fill").style.width = `${(doneCount / allItems.length) * 100}%`;
+  const firstTodo = allItems.find(i => !doneMap[i.id]) || allItems[0];
+  const btnNext = document.getElementById("btn-next-todo");
+  btnNext.href = firstTodo.file;
+  btnNext.textContent = doneCount === allItems.length ? "🎉 全套已完成！重温第 1 份 →" : `继续看下一份：${firstTodo.num} →`;
+
+  STAGES.forEach(st => {
+    const h = document.createElement("div");
+    h.className = "stage-title";
+    h.textContent = st.name;
+    container.appendChild(h);
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    st.items.forEach(item => {
+      const isDone = !!doneMap[item.id];
+      const card = document.createElement("div");
+      card.className = "lec-card" + (isDone ? " done" : "");
+      card.innerHTML = `
+        <div class="lec-top">
+          <span class="step-num">${item.num} · ${item.time}</span>
+          <label class="chk-label"><input type="checkbox" ${isDone ? "checked" : ""}> ${isDone ? "已完成 ✓" : "标为完成"}</label>
+        </div>
+        <div class="lec-title">${item.title}</div>
+        <div class="lec-desc">${item.desc}</div>
+        <div class="lec-exam">${item.exam}</div>
+        <div class="lec-foot">
+          <span style="font-size:11.5px;color:var(--muted);">${item.file}</span>
+          <a class="open-btn" href="${item.file}">打开学习 →</a>
+        </div>
+      `;
+      card.querySelector("input").onchange = (e) => {
+        doneMap[item.id] = e.target.checked;
+        try { localStorage.setItem(KEY, JSON.stringify(doneMap)); } catch(err) {}
+        render();
+      };
+      grid.appendChild(card);
+    });
+    container.appendChild(grid);
+  });
+}
+render();
+</script>
+</body>
+</html>

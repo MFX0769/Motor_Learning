@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+<title>10 感应电机起动与调速（含 VVVF vs FOC）· 4 幕交互讲义</title>
+<style>
+  :root { --bg: #0b101b; --panel: #111a2b; --panel2: #162238; --panel3: #1d2b45; --border: #2a3c5f; --text: #e6edf7; --muted: #93a4bf; --cyan: #38bdf8; --amber: #fbbf24; --emerald: #34d399; --rose: #fb7185; --violet: #a78bfa; --orange: #fb923c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; line-height: 1.58; min-height: 100vh; }
+  .app { display: flex; flex-direction: column; min-height: 100vh; max-width: 1440px; margin: 0 auto; padding: 10px 14px 14px; gap: 10px; }
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px; }
+  .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .brand-title { font-size: 16px; font-weight: 700; color: #fff; }
+  .pill { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel2); color: var(--cyan); white-space: nowrap; }
+  .pill.amber { color: var(--amber); border-color: rgba(251,191,36,0.35); background: rgba(251,191,36,0.08); }
+  .pill.emerald { color: var(--emerald); border-color: rgba(52,211,153,0.35); background: rgba(52,211,153,0.08); }
+  .pill.rose { color: var(--rose); border-color: rgba(251,113,133,0.35); background: rgba(251,113,133,0.08); }
+  .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .scene-dots { display: flex; align-items: center; gap: 5px; }
+  .dot-btn { width: 30px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: var(--panel2); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; }
+  .dot-btn.active { background: var(--emerald); color: #051610; border-color: var(--emerald); }
+  .dot-btn.done { border-color: var(--emerald); color: var(--emerald); }
+  .btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn:hover { border-color: var(--emerald); color: #fff; }
+  .btn.primary { background: var(--emerald); color: #051610; border-color: var(--emerald); }
+  .btn.active-tab { background: rgba(52,211,153,0.18); border-color: var(--emerald); color: var(--emerald); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .home-link { text-decoration: none; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 8px; border: 1px solid #38bdf8; background: rgba(56,189,248,0.12); color: #38bdf8; font-size: 12.5px; font-weight: 700; }
+  .home-link:hover { background: #38bdf8; color: #06101c; }
+  .next-lec-link { text-decoration: none; padding: 6px 12px; border-radius: 8px; background: #34d399; color: #051610; font-size: 13px; font-weight: 700; }
+  .headline { background: linear-gradient(90deg, rgba(52,211,153,0.14), rgba(17,26,43,0.92)); border: 1px solid var(--border); border-left: 4px solid var(--emerald); border-radius: 10px; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .headline h1 { margin: 0; font-size: 19px; color: #fff; }
+  .hook { font-size: 13.5px; color: var(--amber); font-weight: 500; }
+  .focus-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #0f1b2e; border: 1px solid #334e7a; border-radius: 10px; padding: 8px 12px; font-size: 13px; }
+  .focus-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .f-btn { padding: 5px 11px; border-radius: 999px; border: 1px solid #334e7a; background: #162238; color: #93a4bf; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .f-btn.active { background: #38bdf8; color: #06101c; border-color: #38bdf8; }
+  .zone-tag { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; width: fit-content; }
+  .zone-tag.z1 { background: rgba(56,189,248,0.18); color: #38bdf8; border: 1px solid rgba(56,189,248,0.45); }
+  .zone-tag.z2 { background: rgba(251,191,36,0.16); color: #fbbf24; border: 1px solid rgba(251,191,36,0.45); }
+  .zone-tag.z3 { background: rgba(52,211,153,0.16); color: #34d399; border: 1px solid rgba(52,211,153,0.45); }
+  body.focus-1 #right-panel { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56,189,248,0.28); }
+  body.focus-1 main.stage-grid > section:first-child { opacity: 0.72; }
+  body.focus-1 main.stage-grid > section:first-child:hover { opacity: 1; }
+  body.focus-2 main.stage-grid > section:first-child { border-color: #fbbf24; box-shadow: 0 0 0 2px rgba(251,191,36,0.32); }
+  body.focus-2 #right-panel { opacity: 0.72; }
+  body.focus-2 #right-panel:hover { opacity: 1; }
+  body.focus-3 #right-panel .quiz-box { border-color: #34d399; box-shadow: 0 0 0 2px rgba(52,211,153,0.4); }
+  body.focus-3 #right-panel .step-box { opacity: 0.35; filter: blur(0.4px); }
+  body.focus-3 #right-panel .step-box:hover { opacity: 0.95; filter: none; }
+  .stage-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; flex: 1; align-items: start; }
+  @media (max-width: 980px) { .stage-grid { display: flex; flex-direction: column; } #right-panel { order: -1; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .svg-wrap { background: #080d17; border: 1px solid var(--border); border-radius: 10px; padding: 6px; overflow: hidden; }
+  .svg-wrap svg { width: 100%; height: auto; display: block; user-select: none; }
+  .param-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--panel2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-size: 13px; }
+  .param-bar label { color: var(--muted); font-weight: 600; }
+  .narration { background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.3); border-radius: 9px; padding: 9px 12px; font-size: 13.5px; display: flex; flex-direction: column; gap: 4px; }
+  .narration .who { color: var(--emerald); font-weight: 700; }
+  .anim-controls { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
+  .anim-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
+  .anim-btns { display: flex; gap: 6px; align-items: center; }
+  .scrub-wrap { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 180px; font-size: 12px; color: var(--muted); }
+  .scrub-wrap input[type="range"] { flex: 1; accent-color: var(--emerald); cursor: pointer; }
+  .speed-wrap { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .speed-wrap input[type="range"] { width: 95px; accent-color: var(--cyan); cursor: pointer; }
+  .step-box { background: var(--panel2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; font-size: 13.5px; }
+  .step-label { font-size: 12px; font-weight: 700; color: var(--emerald); margin-bottom: 3px; }
+  .step-box.gold { border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.07); }
+  .step-box.gold .step-label { color: var(--amber); }
+  .step-box.warn { border-color: rgba(251,113,133,0.45); background: rgba(251,113,133,0.07); }
+  .step-box.warn .step-label { color: var(--rose); }
+  .eq-block { background: #0a1220; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin: 6px 0 3px; text-align: center; font-size: 15px; color: #fff; overflow-x: auto; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.9em; line-height: 1.15; }
+  .frac .num { border-bottom: 1.5px solid #e6edf7; padding: 0 4px 2px; }
+  .frac .den { padding: 2px 4px 0; }
+  table.mini-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
+  table.mini-tbl th, table.mini-tbl td { border: 1px solid var(--border); padding: 5px 7px; text-align: left; }
+  table.mini-tbl th { background: var(--panel3); color: var(--emerald); }
+  .quiz-box { background: #0e192d; border: 1.5px solid rgba(52,211,153,0.4); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .quiz-title { font-size: 13px; font-weight: 700; color: var(--emerald); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .quiz-q { font-size: 13.5px; color: #fff; font-weight: 500; }
+  .quiz-opts { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .opt-btn { text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 13px; cursor: pointer; }
+  .opt-btn:hover { border-color: var(--cyan); }
+  .opt-btn.correct { border-color: var(--emerald); background: rgba(52,211,153,0.16); color: #fff; }
+  .opt-btn.wrong { border-color: var(--rose); background: rgba(251,113,133,0.16); color: #fff; }
+  .quiz-feedback { font-size: 12.5px; padding: 7px 9px; border-radius: 7px; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.35); color: #bbf7d0; }
+  .quiz-feedback.no { background: rgba(251,113,133,0.12); border: 1px solid rgba(251,113,133,0.35); color: #fecdd3; }
+  .bottombar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px; }
+  .kbd-hint { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body class="focus-1">
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">10 · 感应电机起动与调速（含 VVVF vs FOC）</span>
+      <span class="pill">骨架：因果链</span>
+      <span class="pill amber" id="scene-badge">第 1 幕 / 共 4 幕</span>
+    </div>
+    <div class="top-actions">
+      <a class="home-link" href="START_HERE_从这里开始.html">🏠 总目录（第 11/11 份）</a>
+      <div class="scene-dots" id="scene-dots"></div>
+      <span class="pill emerald" id="score-pill">自测 0/4（≥3 过关）</span>
+    </div>
+  </header>
+
+  <section class="headline">
+    <h1 id="scene-title">加载中…</h1>
+    <div class="hook" id="scene-hook"></div>
+  </section>
+
+  <div class="focus-bar">
+    <div class="focus-steps">
+      <span style="color:#fff;font-weight:700;">👀 本幕怎么看（按 1→2→3）：</span>
+      <button class="f-btn active" data-f="1">STEP 1 · 先看右栏人话</button>
+      <button class="f-btn" data-f="2">STEP 2 · 玩左栏动画</button>
+      <button class="f-btn" data-f="3">STEP 3 · 遮正文做自测</button>
+      <button class="f-btn" data-f="all">全部平铺</button>
+    </div>
+    <div style="font-size:12px;color:#93a4bf;">直击感应电机章测 29 题后段控制应用题</div>
+  </div>
+
+  <main class="stage-grid">
+    <section class="card">
+      <div class="card-head">
+        <span class="zone-tag z2">STEP 2 · 动手看动画</span>
+        <div class="badge-row" id="stage-badges"></div>
+      </div>
+      <div class="svg-wrap"><svg id="stage-svg" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div class="param-bar" id="param-bar" style="display:none;"></div>
+      <div class="narration">
+        <div class="who" id="narration-who">现在谁在动：—</div>
+        <div class="why" id="narration-why">为什么：—</div>
+      </div>
+      <div class="anim-controls">
+        <div class="anim-row">
+          <div class="anim-btns">
+            <button class="btn" id="btn-step-back">⏮ 上一步</button>
+            <button class="btn primary" id="btn-play">▶ 播放</button>
+            <button class="btn" id="btn-step-fwd">⏭ 下一步</button>
+          </div>
+          <div class="speed-wrap">
+            <span>速度</span>
+            <input type="range" id="speed-slider" min="1.5" max="4.0" step="0.5" value="2.0">
+            <span id="speed-val">2.0 秒/格</span>
+          </div>
+        </div>
+        <div class="anim-row">
+          <div class="scrub-wrap">
+            <span id="step-indicator">格 1/3</span>
+            <input type="range" id="scrub-slider" min="0" max="100" step="1" value="0">
+            <span id="time-indicator">t = 0.00</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="card" id="right-panel"></section>
+  </main>
+
+  <footer class="bottombar">
+    <button class="btn" id="btn-prev-scene">← 上一幕</button>
+    <span class="kbd-hint">快捷键：← / → 切幕，空格 播放/暂停 ｜ 11 份全套收官篇！</span>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn primary" id="btn-next-scene">下一幕 →</button>
+      <a class="next-lec-link" href="START_HERE_从这里开始.html">🎉 全套 11 份通关！回总目录 →</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+function el(tag, attrs = {}, text = "") {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text) n.textContent = text;
+  return n;
+}
+function addArrowDefs(svg) {
+  const defs = el("defs");
+  const cols = { cyan: "#38bdf8", amber: "#fbbf24", emerald: "#34d399", rose: "#fb7185", violet: "#a78bfa", muted: "#93a4bf", white: "#fff" };
+  for (const [k, c] of Object.entries(cols)) {
+    const m = el("marker", { id: "arr-" + k, viewBox: "0 0 10 10", refX: "8", refY: "5", markerWidth: "6", markerHeight: "6", orient: "auto-start-reverse" });
+    m.appendChild(el("path", { d: "M 0 1.5 L 9 5 L 0 8.5 z", fill: c }));
+    defs.appendChild(m);
+  }
+  svg.appendChild(defs);
+}
+function drawArrow(svg, x1, y1, x2, y2, c, w = 2.6, dashed = false) {
+  const map = { cyan: "#38bdf8", amber: "#fbbf24", emerald: "#34d399", rose: "#fb7185", violet: "#a78bfa", muted: "#93a4bf", white: "#fff" };
+  const a = { x1, y1, x2, y2, stroke: map[c] || c, "stroke-width": w, "stroke-linecap": "round", "marker-end": `url(#arr-${c})` };
+  if (dashed) a["stroke-dasharray"] = "5 4";
+  svg.appendChild(el("line", a));
+}
+function drawLabel(svg, x, y, txt, color = "#e6edf7", size = 13, anchor = "middle", weight = "600") {
+  return svg.appendChild(el("text", { x, y, fill: color, "font-size": size, "text-anchor": anchor, "font-weight": weight, "font-family": "sans-serif" }, txt));
+}
+
+const SCENES = [
+  {
+    id: 1,
+    title: "第 1 幕 · 鼠笼异步机 Y−Δ 起动：记住“双三分之一”铁律！",
+    hook: "平时 Δ 接运行，起动先切 Y 接 → 每相电压降为 1/√3 → 起动电流和起动转矩双双降到 1/3！",
+    badges: [{ text: "设计 SVG", cls: "" }, { text: "已核实 · 05_感应电机/5 p6 & 章测", cls: "emerald" }],
+    stepsCount: 3,
+    stepLabels: ["1. 直接起动：电流 4~7 倍", "2. Y−Δ 降压：电流与转矩同变 1/3", "3. 适用前提：仅限空载/轻载！"],
+    stepsContent: [
+      {
+        label: "① 鼠笼异步电机起动为什么难？",
+        body: `起动瞬间 s = 1（转子不动），等效电路里 R₂'÷s 最小 ⇒ <strong>起动电流冲到 4~7 倍额定电流</strong>，压垮电网；而且电磁转矩正比于电压平方：<strong>T<sub>st</sub> ∝ U<sub>s</sub>²</strong>（感应章测已核实）！`
+      },
+      {
+        label: "② Y−Δ（星-三角）降压起动“双 1/3 铁律”",
+        cls: "gold",
+        body: `正常运行时定子必须为 <strong>Δ（三角形）接法</strong>。起动时先切成 <strong>Y（星形）接法</strong>，每相绕组电压变成原来的 <span class="frac"><span class="num">1</span><span class="den">√3</span></span>：<br>
+        <div class="eq-block">起动线电流 I<sub>stY</sub> = <span class="frac"><span class="num">1</span><span class="den">3</span></span> · I<sub>stΔ</sub> &nbsp;&nbsp;|&nbsp;&nbsp; 起动转矩 T<sub>stY</sub> = <span class="frac"><span class="num">1</span><span class="den">3</span></span> · T<sub>stΔ</sub></div>
+        <strong>代价：</strong>起动转矩也砍掉三分之二！所以 Y−Δ 和所有降压起动（自耦变压器等）<strong>只适合空载或轻载起动</strong>，拉不动重载！`
+      }
+    ],
+    quiz: {
+      q: "【检查题 1 · Y-Δ 必考】一台正常 Δ 接法的鼠笼异步电动机采用 Y−Δ 降压起动时，起动线电流和起动转矩分别变为直接 Δ 起动时的多少？",
+      options: [
+        "A. 电流降为 1/3，转矩不变",
+        "B. 线电流和起动转矩都降为直接起动的 1/3（因此只适合轻载/空载起动）",
+        "C. 电流降为 1/√3，转矩降为 1/√3"
+      ],
+      ans: 1,
+      explain: "选 B！相电压降为 1/√3，平方后转矩降为 1/3；且 Y 接相电流 = 线电流，Δ 接电网线电流是相电流的 √3 倍，一折算线电流也正好是 1/3！"
+    },
+    narrate(t) {
+      const s = Math.min(2, Math.floor(t * 3));
+      const m = [
+        ["Δ 接直接全压起动：电网冲击电流柱飙到 6 倍额定！", "大功率电机直接这么启会把工厂电网电压拉塌！"],
+        ["切到 Y 接起动：每相电压缩到 1/√3 → 线电流柱砍成 1/3（仅 2 倍额定）！", "但同时绿色的起动转矩柱也同步跌到了 1/3！"],
+        ["等转速接近额定后切回 Δ 接正常运行！", "记住：轻载用降压（Y-Δ），重载得靠下一幕的绕线式串电阻！"]
+      ];
+      return { who: m[s][0], why: m[s][1] };
+    },
+    render(svg, t) {
+      const s = Math.min(2, Math.floor(t * 3));
+      svg.appendChild(el("rect", { x: 16, y: 14, width: 608, height: 372, rx: 10, fill: "#0e1729", stroke: "#2a3c5f" }));
+      drawLabel(svg, 320, 42, "鼠笼异步机：全压 Δ 起动 vs Y−Δ 降压起动对比", "#fff", 14.5);
+      const bars = [
+        { x: 130, h: 210, val: "100% (6IN)", lbl: "Δ 起动电流", col: "#fb7185" },
+        { x: 245, h: 70, val: "33% (1/3!)", lbl: "Y 起动电流", col: "#38bdf8" },
+        { x: 405, h: 180, val: "100% Tst", lbl: "Δ 起动转矩", col: "#fbbf24" },
+        { x: 520, h: 60, val: "33% (1/3!)", lbl: "Y 起动转矩", col: "#34d399" }
+      ];
+      svg.appendChild(el("line", { x1: 50, y1: 300, x2: 590, y2: 300, stroke: "#475569", "stroke-width": 2 }));
+      bars.forEach(b => {
+        svg.appendChild(el("rect", { x: b.x - 36, y: 300 - b.h, width: 72, height: b.h, rx: 6, fill: b.col, opacity: 0.88 }));
+        drawLabel(svg, b.x, 300 - b.h - 10, b.val, b.col, 12.5);
+        drawLabel(svg, b.x, 322, b.lbl, "#cbd5e1", 12);
+      });
+      drawLabel(svg, 320, 360, "记忆锚点：Y−Δ 降压 ⇒ 电流 1/3、转矩也 1/3 ⇒ 只能轻载起动！", "#fbbf24", 13);
+    }
+  },
+  {
+    id: 2,
+    title: "第 2 幕 · 重载起动外挂：绕线式转子串电阻（降电流又提转矩！）",
+    hook: "前面鼠笼降压把转矩砍残了；绕线转子外串电阻，直接把最大转矩 T_max 搬到起动点 s = 1 上！",
+    badges: [{ text: "设计 SVG", cls: "" }, { text: "已核实 · 感应章测（绕线转子）", cls: "emerald" }],
+    stepsCount: 3,
+    stepLabels: ["1. 固有起动点 s=1 转矩偏小", "2. 串合适电阻：sm 移到 1 ⇒ Tst = Tmax！", "3. 起动完逐级切除电阻回固有线"],
+    stepsContent: [
+      {
+        label: "① 为什么绕线式电机串电阻反而能让起动转矩变大？",
+        cls: "gold",
+        body: `复习第 03 份讲义的铁律：转子串电阻 R<sub>a</sub> 时，<strong>最大转矩 T<sub>max</sub> 不变，临界转差率 s<sub>m</sub> 变大</strong>！<br>
+        固有特性时 s<sub>m</sub> 很小（0.1），起动点 s = 1 离峰值很远所以劲小。串入合适电阻把 <strong>s<sub>m</sub> 刚好拉到 1</strong> ⇒ 刚通电那一刻直接踩在 <strong>T<sub>max</sub> 巅峰</strong>，既把起动电流压下来、又拿到最大重载起动力！`
+      }
+    ],
+    quiz: {
+      q: "【检查题 2 · 感应章测考点】某起重机需要带重载起动，最适合选哪种感应电动机起动方式？",
+      options: [
+        "A. 鼠笼电机 Y−Δ 降压起动",
+        "B. 绕线式异步电动机转子回路串适当电阻起动（既限流又能提高起动转矩至接近 T_max）",
+        "C. 鼠笼电机定子串电抗器起动"
+      ],
+      ans: 1,
+      explain: "选 B！鼠笼降压会按 U² 狂跌起动转矩，只有绕线式转子串电阻（或变频器软起）能在限流的同时大幅提高起动转矩！"
+    },
+    narrate(t) {
+      const s = Math.min(2, Math.floor(t * 3));
+      const m = [
+        ["蓝色固有特性：起动点（n=0 轴上）转矩很小，拉不动重载", "因为固有临界转差 sm 很小，峰值高高挂在上面。"],
+        ["绿色串电阻特性：把峰值往左下拽到 n=0 轴上 ⇒ 起动转矩直接拉满到 Tmax！", "同时电阻大了、电流小了，两全其美！"],
+        ["转速起来后分段切掉外接电阻，稳稳落回蓝色固有特性高效运行", "这就是绕线转子引出集电环和电刷的全部意义！"]
+      ];
+      return { who: m[s][0], why: m[s][1] };
+    },
+    render(svg, t) {
+      const s = Math.min(2, Math.floor(t * 3));
+      svg.appendChild(el("rect", { x: 16, y: 14, width: 608, height: 372, rx: 10, fill: "#0e1729", stroke: "#2a3c5f" }));
+      drawLabel(svg, 320, 40, "绕线式异步机转子串电阻：把 T_max 搬到起动点 (n = 0)！", "#fff", 14);
+      const ox = 85, oy = 325;
+      drawArrow(svg, ox, oy, 555, oy, "muted", 2);
+      drawArrow(svg, ox, oy, ox, 65, "muted", 2);
+      drawLabel(svg, 560, oy + 4, "T", "#93a4bf", 13, "start");
+      drawLabel(svg, ox - 8, 68, "n", "#38bdf8", 13, "end");
+
+      // Tmax 竖虚线
+      svg.appendChild(el("line", { x1: 455, y1: 80, x2: 455, y2: oy, stroke: "#fbbf24", "stroke-dasharray": "4 4" }));
+      drawLabel(svg, 455, 74, "T_max (不变!)", "#fbbf24", 12);
+
+      // 蓝线固有特性
+      svg.appendChild(el("path", { d: `M ${ox} 105 C 240 120, 455 120, 455 160 C 455 210, 260 270, 240 ${oy}`, fill: "none", stroke: "#38bdf8", "stroke-width": 2.6 }));
+      svg.appendChild(el("circle", { cx: 240, cy: oy, r: 6, fill: "#38bdf8" }));
+      drawLabel(svg, 240, oy + 20, "固有 Tst (偏小)", "#38bdf8", 11.5);
+
+      // 绿线串电阻特性 (峰值搬到 n=0!)
+      if (s >= 1) {
+        svg.appendChild(el("path", { d: `M ${ox} 105 C 230 140, 455 240, 455 ${oy}`, fill: "none", stroke: "#34d399", "stroke-width": 3.4 }));
+        svg.appendChild(el("circle", { cx: 455, cy: oy, r: 7.5, fill: "#34d399", stroke: "#fff", "stroke-width": 2 }));
+        drawLabel(svg, 455, oy + 22, "串电阻 Tst = Tmax（重载猛起！）", "#34d399", 12.5);
+      }
+    }
+  },
+  {
+    id: 3,
+    title: "第 3 幕 · 感应电机三种调速：盯死 n = (1−s)·60f/p 拧旋钮！",
+    hook: "变频调速为什么基速以下非要“电压 U 跟着频率 f 同步按比例降（恒 U/f = VVVF）”？",
+    badges: [{ text: "设计 SVG", cls: "" }, { text: "已核实 · 感应章测 & 教材通识", cls: "emerald" }],
+    stepsCount: 3,
+    stepLabels: ["1. 变极 p：有级跳档", "2. 变转差 s：耗电变软", "3. 变频 f：最平滑（基速以下恒 U/f）"],
+    params: { type: "toggle", key: "acSpd", label: "点选切换感应电机 3 种调速：", options: [
+      { v: "vf", t: "变频调速 (VVVF 最优)" },
+      { v: "pole", t: "变极调速 (改 p)" },
+      { v: "slip", t: "变转差调速 (改 s)" }
+    ] },
+    stepsContent: [
+      {
+        label: "① 三种调速一眼分清",
+        body: `<div class="eq-block">n = (1 − s) · <span class="frac"><span class="num">60 · f</span><span class="den">p</span></span></div>
+        1. <strong>变极对数 p：</strong>只改绕组接线让 p 翻倍（如 2 极→4 极，3000→1500），<strong>只能有级跳档</strong>，不能无级微调；<br>
+        2. <strong>变转差率 s（调压 / 串电阻）：</strong>s 变大 ⇒ 转子铜耗 p<sub>Cu2</sub> = s·P<sub>em</sub> 狂涨，<strong>效率低、特性软</strong>；<br>
+        3. <strong>变频调速 f（VVVF）：</strong>改变电源频率 f，机械特性<strong>平行下移</strong>、转差率极小、效率极高！`
+      },
+      {
+        label: "② 为什么变频时必须保持 U/f = 常值（恒压频比）？",
+        cls: "gold",
+        body: `由感应电动势公式 E₁ ≈ 4.44·f·N₁k<sub>w1</sub>Φ<sub>m</sub> ⇒ 主磁通 <strong>Φ<sub>m</sub> ∝ <span class="frac"><span class="num">U₁</span><span class="den">f₁</span></span></strong>！<br>
+        如果只降频率 f 不降电压 U ⇒ 磁通 Φ<sub>m</sub> 暴涨，铁芯严重磁饱和、励磁电流烧机！所以基速以下必须 <strong>U 与 f 同比例降（恒磁通、恒转矩调速）</strong>！`
+      }
+    ],
+    quiz: {
+      q: "【检查题 3】感应电动机在基速以下进行变频调速时，为什么要同时按比例降低定子电压（保持 U/f ≈ 常值）？",
+      options: [
+        "A. 为了维持每极气隙主磁通 Φ_m 基本恒定（防低频时磁路过饱和烧毁、保最大转矩不变）",
+        "B. 为了故意减弱磁场让电机飞车",
+        "C. 变频器硬件没法输出高电压"
+      ],
+      ans: 0,
+      explain: "选 A！Φ_m 正比于 U ÷ f；基速以下恒 U/f（VVVF）保证磁通不变、恒转矩输出；基速以上电压不能超额定只能恒 U 升 f（弱磁恒功率）。"
+    },
+    narrate(t, p) {
+      if (p.acSpd === "vf") return { who: "VVVF 变频调速：一簇几乎平行、峰值 Tmax 基本不变的硬特性（f1 > f2 > f3）", why: "恒 U/f 锁住了气隙磁通，每个频率都保持极低转差率，既平滑又省电！" };
+      if (p.acSpd === "pole") return { who: "变极调速：p=1(3000转) 直接跳到 p=2(1500转)，中间转速调不出来", why: "极对数只能是整数，适合双速风机水泵等简单场合。" };
+      return { who: "变转差调速（降压或串电阻）：靠增大 s 把转速压低，转子发热狂涨", why: "转差功率 s·Pem 全变成了转子铜耗发热，只适合短时调速。" };
+    },
+    render(svg, t, p) {
+      svg.appendChild(el("rect", { x: 16, y: 14, width: 608, height: 372, rx: 10, fill: "#0e1729", stroke: "#2a3c5f" }));
+      const ox = 85, oy = 325;
+      drawArrow(svg, ox, oy, 555, oy, "muted", 2);
+      drawArrow(svg, ox, oy, ox, 65, "muted", 2);
+      drawLabel(svg, 560, oy + 4, "T", "#93a4bf", 13, "start");
+      drawLabel(svg, ox - 8, 68, "n", "#38bdf8", 13, "end");
+
+      if (p.acSpd === "vf") {
+        drawLabel(svg, 320, 40, "VVVF 恒压频比 (U/f=常值) 变频调速：平滑平行、Tmax 恒定！", "#34d399", 14);
+        [{ y: 95, f: "50Hz" }, { y: 155, f: "35Hz" }, { y: 215, f: "20Hz" }].forEach((c, i) => {
+          svg.appendChild(el("path", { d: `M ${ox} ${c.y} C 240 ${c.y+10}, 440 ${c.y+10}, 440 ${c.y+45} C 440 ${c.y+75}, 270 ${c.y+100}, 235 ${oy}`, fill: "none", stroke: i === 0 ? "#38bdf8" : "#34d399", "stroke-width": 2.6 }));
+          drawLabel(svg, 452, c.y + 42, c.f, i === 0 ? "#38bdf8" : "#34d399", 12, "start");
+        });
+      } else if (p.acSpd === "pole") {
+        drawLabel(svg, 320, 40, "变极调速（改极对数 p）：成倍跳档、不能连续调！", "#fbbf24", 14);
+        [{ y: 95, lbl: "2极 (3000转)" }, { y: 205, lbl: "4极 (1500转)" }].forEach((c, i) => {
+          svg.appendChild(el("path", { d: `M ${ox} ${c.y} C 240 ${c.y+12}, 420 ${c.y+12}, 420 ${c.y+48}`, fill: "none", stroke: i === 0 ? "#38bdf8" : "#fbbf24", "stroke-width": 3 }));
+          drawLabel(svg, 432, c.y + 48, c.lbl, i === 0 ? "#38bdf8" : "#fbbf24", 12.5, "start");
+        });
+      } else {
+        drawLabel(svg, 320, 40, "变转差调速：降压（Tmax狂跌）或串电阻（发热变软）", "#fb7185", 14);
+        svg.appendChild(el("path", { d: `M ${ox} 105 C 240 120, 450 120, 450 160 C 450 210, 260 270, 240 ${oy}`, fill: "none", stroke: "#38bdf8", "stroke-width": 2.6 }));
+        svg.appendChild(el("path", { d: `M ${ox} 105 C 180 125, 290 125, 290 165 C 290 210, 190 270, 175 ${oy}`, fill: "none", stroke: "#fb7185", "stroke-width": 2.6, "stroke-dasharray": "5 3" }));
+        drawLabel(svg, 305, 168, "降压：Tmax ∝ U² 暴跌!", "#fb7185", 12.5, "start");
+      }
+    }
+  },
+  {
+    id: 4,
+    title: "第 4 幕 · 感应章测压轴第 29 题（15 分）：开环 VVVF vs 感应 FOC！",
+    hook: "同样是变频器推感应电机，为什么机器人非要上 FOC，而不用便宜的开环 VVVF？",
+    badges: [{ text: "压轴题模板", cls: "amber" }, { text: "已核实 · 感应章测第 29 题（15分）", cls: "emerald" }],
+    stepsCount: 2,
+    stepLabels: ["1. 开环 VVVF：负载阶跃就掉速", "2. 感应 FOC：解耦硬特性，15 分标准答法"],
+    stepsContent: [
+      {
+        label: "① 感应章测第 29 题（15 分）满分对比表（直接背！）",
+        cls: "gold",
+        body: `<table class="mini-tbl">
+          <tr><th>维度</th><th>开环 VVVF 变频驱动</th><th>转子磁场定向 FOC 矢量控制</th></tr>
+          <tr><td><strong>负载突增时</strong></td><td>沿用固有非线性 T-s 特性，转差 s 增大，<strong>转速明显跌落</strong></td><td>励磁与转矩独立解耦控制，<strong>等效机械特性极硬</strong>，转速波动极小</td></tr>
+          <tr><td><strong>动态与精度</strong></td><td>动态慢、低速转矩差、抗扰弱</td><td>调速范围宽、转矩精度高、发挥过载能力</td></tr>
+          <tr><td><strong>适用场景</strong></td><td>风机、水泵、传送带（便宜省事）</td><td><strong>机器人关节、移动机器人高精度驱动</strong></td></tr>
+        </table>`
+      }
+    ],
+    quiz: {
+      q: "【检查题 4 · 感应章测第 29 题】感应电机采用“开环 VVVF 变频驱动”时，当负载突然阶跃增大，转速会发生什么变化？",
+      options: [
+        "A. 转速纹丝不动，零波动",
+        "B. 沿用固有 T−s 特性，转差率 s 增大，转速出现明显跌落",
+        "C. 转速反而飙升"
+      ],
+      ans: 1,
+      explain: "选 B！开环 VVVF 没有转矩/转速解耦闭环，负载一加只能靠增大转差率 s 来多出转矩，所以转速必然跌落（已核实：感应电机章测第 29 题参考答案）。"
+    },
+    narrate(t) {
+      return {
+        who: "右侧阶跃负载响应对比：橙线（开环 VVVF）一加负载转速明显掉下去；绿线（FOC）迅速拉平几乎无掉速！",
+        why: "恭喜你！全套 11 份交互讲义（00–10）全部通关，点右下角回总目录打勾验收吧！"
+      };
+    },
+    render(svg, t) {
+      svg.appendChild(el("rect", { x: 16, y: 14, width: 608, height: 372, rx: 10, fill: "#0e1729", stroke: "#2a3c5f" }));
+      drawLabel(svg, 320, 42, "突加阶跃负载对比：开环 VVVF（掉速） vs FOC 矢量控制（硬特性）", "#fff", 14);
+      const ox = 80, oy = 315;
+      drawArrow(svg, ox, oy, 575, oy, "muted", 2);
+      drawArrow(svg, ox, oy, ox, 75, "muted", 2);
+      drawLabel(svg, 570, oy + 18, "时间 t", "#93a4bf", 12, "end");
+      drawLabel(svg, ox + 10, 82, "转速 n", "#fff", 12, "start");
+
+      // 负载突加时刻竖线
+      svg.appendChild(el("line", { x1: 255, y1: 88, x2: 255, y2: oy, stroke: "#fbbf24", "stroke-dasharray": "4 4", "stroke-width": 2 }));
+      drawLabel(svg, 255, 82, "t₀ 突加负载！", "#fbbf24", 12);
+
+      // FOC 绿线：略微一抖迅速拉平回 n*
+      svg.appendChild(el("path", { d: "M 85 145 L 255 145 Q 280 165 310 146 L 555 145", fill: "none", stroke: "#34d399", "stroke-width": 3.4 }));
+      drawLabel(svg, 465, 132, "FOC：抗扰极强、迅速回稳！", "#34d399", 12.5);
+
+      // VVVF 红橙线：永久掉下去一截
+      svg.appendChild(el("path", { d: "M 85 145 L 255 145 Q 305 225 360 225 L 555 225", fill: "none", stroke: "#fb7185", "stroke-width": 3.2, "stroke-dasharray": "6 3" }));
+      drawLabel(svg, 465, 246, "开环 VVVF：s 增大、明显掉速！", "#fb7185", 12.5);
+    }
+  }
+];
+
+const state = { sceneIdx: 0, playing: false, t: 0, secPerStep: 2.0, lastTs: 0, params: { acSpd: "vf" }, answers: {} };
+const els = {
+  dots: document.getElementById("scene-dots"), badge: document.getElementById("scene-badge"),
+  scorePill: document.getElementById("score-pill"), title: document.getElementById("scene-title"),
+  hook: document.getElementById("scene-hook"), stageBadges: document.getElementById("stage-badges"),
+  svg: document.getElementById("stage-svg"), paramBar: document.getElementById("param-bar"),
+  who: document.getElementById("narration-who"), why: document.getElementById("narration-why"),
+  btnBack: document.getElementById("btn-step-back"), btnPlay: document.getElementById("btn-play"),
+  btnFwd: document.getElementById("btn-step-fwd"), speedSlider: document.getElementById("speed-slider"),
+  speedVal: document.getElementById("speed-val"), stepInd: document.getElementById("step-indicator"),
+  scrub: document.getElementById("scrub-slider"), timeInd: document.getElementById("time-indicator"),
+  rightPanel: document.getElementById("right-panel"), btnPrevScene: document.getElementById("btn-prev-scene"),
+  btnNextScene: document.getElementById("btn-next-scene")
+};
+document.querySelectorAll(".f-btn").forEach(b => b.onclick = () => {
+  document.body.classList.remove("focus-1", "focus-2", "focus-3");
+  if (b.dataset.f !== "all") document.body.classList.add("focus-" + b.dataset.f);
+  document.querySelectorAll(".f-btn").forEach(x => x.classList.toggle("active", x === b));
+});
+function currentScene() { return SCENES[state.sceneIdx]; }
+function updateScorePill() {
+  const ok = Object.values(state.answers).filter(a => a.correct).length;
+  const done = Object.keys(state.answers).length;
+  els.scorePill.textContent = `自测 ${ok}/4（已答 ${done}，≥3 过关）`;
+  els.scorePill.className = "pill " + (ok >= 3 ? "emerald" : "amber");
+}
+function renderDots() {
+  els.dots.innerHTML = "";
+  SCENES.forEach((sc, idx) => {
+    const b = document.createElement("button");
+    b.className = "dot-btn" + (idx === state.sceneIdx ? " active" : "") + (state.answers[sc.id]?.correct ? " done" : "");
+    b.textContent = sc.id; b.onclick = () => gotoScene(idx); els.dots.appendChild(b);
+  });
+}
+function renderParamBar() {
+  const sc = currentScene(); els.paramBar.innerHTML = ""; els.paramBar.style.display = "none";
+  if (!sc.params) return;
+  els.paramBar.style.display = "flex";
+  const lbl = document.createElement("label"); lbl.textContent = sc.params.label; els.paramBar.appendChild(lbl);
+  sc.params.options.forEach(opt => {
+    const b = document.createElement("button");
+    b.className = "btn" + (state.params[sc.params.key] === opt.v ? " active-tab" : "");
+    b.textContent = opt.t;
+    b.onclick = () => { state.params[sc.params.key] = opt.v; renderParamBar(); renderFrame(state.t); };
+    els.paramBar.appendChild(b);
+  });
+}
+function renderRightPanel() {
+  const sc = currentScene(); els.rightPanel.innerHTML = '<div class="zone-tag z1">STEP 1 · 先从这里读（人话 + 拆公式）</div>';
+  sc.stepsContent.forEach(st => {
+    const box = document.createElement("div"); box.className = "step-box" + (st.cls ? " " + st.cls : "");
+    box.innerHTML = `<div class="step-label">${st.label}</div><div>${st.body}</div>`;
+    els.rightPanel.appendChild(box);
+  });
+  const qz = document.createElement("div"); qz.className = "quiz-box";
+  const saved = state.answers[sc.id];
+  qz.innerHTML = `<div class="zone-tag z3">STEP 3 · 闭卷做这题检验</div><div class="quiz-title"><span>第 ${sc.id} 幕检查题</span>${saved ? `<span class="pill ${saved.correct ? "emerald" : "rose"}">${saved.correct ? "已答对" : "看解析"}</span>` : ""}</div><div class="quiz-q">${sc.quiz.q}</div><div class="quiz-opts"></div><div class="quiz-feedback ${saved ? "show " + (saved.correct ? "ok" : "no") : ""}">${saved ? (saved.correct ? "✓ 答对了！" : "✕ 再看看。") + sc.quiz.explain : ""}</div>`;
+  const optsEl = qz.querySelector(".quiz-opts");
+  sc.quiz.options.forEach((optTxt, idx) => {
+    const btn = document.createElement("button"); btn.className = "opt-btn";
+    if (saved) { if (idx === sc.quiz.ans) btn.classList.add("correct"); else if (idx === saved.selected && !saved.correct) btn.classList.add("wrong"); }
+    btn.textContent = optTxt;
+    btn.onclick = () => { state.answers[sc.id] = { selected: idx, correct: idx === sc.quiz.ans }; updateScorePill(); renderDots(); renderRightPanel(); };
+    optsEl.appendChild(btn);
+  });
+  els.rightPanel.appendChild(qz);
+}
+function renderFrame(t) {
+  const sc = currentScene(); const cT = Math.max(0, Math.min(1, t)); state.t = cT;
+  els.svg.innerHTML = ""; addArrowDefs(els.svg); sc.render(els.svg, cT, state.params);
+  const nar = sc.narrate(cT, state.params);
+  els.who.textContent = "现在谁在动：" + nar.who; els.why.textContent = "为什么：" + nar.why;
+  const curStep = Math.min(sc.stepsCount, Math.floor(cT * sc.stepsCount) + 1);
+  els.stepInd.textContent = `格 ${curStep}/${sc.stepsCount}`; els.scrub.value = Math.round(cT * 100); els.timeInd.textContent = `t = ${cT.toFixed(2)}`;
+}
+function renderPlayBtn() { els.btnPlay.textContent = state.playing ? "⏸ 暂停" : "▶ 播放"; }
+function gotoScene(idx) {
+  state.sceneIdx = Math.max(0, Math.min(SCENES.length - 1, idx)); state.playing = false; state.t = 0.08;
+  const sc = currentScene();
+  els.badge.textContent = `第 ${sc.id} 幕 / 共 4 幕`; els.title.textContent = sc.title; els.hook.textContent = sc.hook;
+  els.stageBadges.innerHTML = sc.badges.map(b => `<span class="pill ${b.cls}">${b.text}</span>`).join("");
+  els.btnPrevScene.disabled = state.sceneIdx === 0; els.btnNextScene.disabled = state.sceneIdx === SCENES.length - 1;
+  renderDots(); renderParamBar(); renderRightPanel(); renderPlayBtn(); renderFrame(state.t);
+}
+els.btnPlay.onclick = () => { state.playing = !state.playing; if (state.playing && state.t >= 0.99) state.t = 0; state.lastTs = performance.now(); renderPlayBtn(); };
+function stepMove(dir) {
+  state.playing = false; renderPlayBtn(); const sc = currentScene();
+  const nextIdx = Math.max(0, Math.min(sc.stepsCount - 1, Math.floor(state.t * sc.stepsCount + 1e-6) + dir));
+  if (sc.id === 3) { state.params.acSpd = ["vf", "pole", "slip"][nextIdx]; renderParamBar(); }
+  renderFrame((nextIdx + 0.35) / sc.stepsCount);
+}
+els.btnBack.onclick = () => stepMove(-1); els.btnFwd.onclick = () => stepMove(1);
+els.scrub.oninput = () => { state.playing = false; renderPlayBtn(); renderFrame(Number(els.scrub.value) / 100); };
+els.speedSlider.oninput = () => { state.secPerStep = Number(els.speedSlider.value); els.speedVal.textContent = `${state.secPerStep.toFixed(1)} 秒/格`; };
+els.btnPrevScene.onclick = () => gotoScene(state.sceneIdx - 1); els.btnNextScene.onclick = () => gotoScene(state.sceneIdx + 1);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft") gotoScene(state.sceneIdx - 1); else if (e.key === "ArrowRight") gotoScene(state.sceneIdx + 1);
+  else if (e.key === " " && document.activeElement.tagName !== "BUTTON" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); els.btnPlay.click(); }
+});
+function tick(now) {
+  if (state.playing) {
+    const dt = (now - state.lastTs) / 1000; state.lastTs = now;
+    let nextT = state.t + dt / (currentScene().stepsCount * state.secPerStep);
+    if (nextT >= 1) { nextT = 1; state.playing = false; renderPlayBtn(); }
+    renderFrame(nextT);
+  } else { state.lastTs = now; }
+  requestAnimationFrame(tick);
+}
+updateScorePill(); gotoScene(0); requestAnimationFrame(tick);
+</script>
+</body>
+</html>

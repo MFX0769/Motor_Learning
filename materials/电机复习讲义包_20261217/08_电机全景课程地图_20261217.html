@@ -1,0 +1,542 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+<title>08 电机全景课程地图（10 分钟导览）</title>
+<style>
+  :root { --bg: #0b101b; --panel: #111a2b; --panel2: #162238; --panel3: #1d2b45; --border: #2a3c5f; --text: #e6edf7; --muted: #93a4bf; --cyan: #38bdf8; --amber: #fbbf24; --emerald: #34d399; --rose: #fb7185; --violet: #a78bfa; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; line-height: 1.58; min-height: 100vh; }
+  .app { display: flex; flex-direction: column; min-height: 100vh; max-width: 1440px; margin: 0 auto; padding: 10px 14px 14px; gap: 10px; }
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px; }
+  .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .brand-title { font-size: 16px; font-weight: 700; color: #fff; }
+  .pill { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel2); color: var(--cyan); white-space: nowrap; }
+  .pill.amber { color: var(--amber); border-color: rgba(251,191,36,0.35); background: rgba(251,191,36,0.08); }
+  .pill.emerald { color: var(--emerald); border-color: rgba(52,211,153,0.35); background: rgba(52,211,153,0.08); }
+  .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .scene-dots { display: flex; align-items: center; gap: 5px; }
+  .dot-btn { width: 30px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: var(--panel2); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; }
+  .dot-btn.active { background: var(--cyan); color: #06101c; border-color: var(--cyan); }
+  .dot-btn.done { border-color: var(--emerald); color: var(--emerald); }
+  .btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn:hover { border-color: var(--cyan); color: #fff; }
+  .btn.primary { background: var(--cyan); color: #06101c; border-color: var(--cyan); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .headline { background: linear-gradient(90deg, rgba(56,189,248,0.12), rgba(17,26,43,0.92)); border: 1px solid var(--border); border-left: 4px solid var(--cyan); border-radius: 10px; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .headline h1 { margin: 0; font-size: 19px; color: #fff; }
+  .hook { font-size: 13.5px; color: var(--amber); font-weight: 500; }
+  .stage-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; flex: 1; align-items: start; }
+  @media (max-width: 980px) { .stage-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .svg-wrap { background: #080d17; border: 1px solid var(--border); border-radius: 10px; padding: 6px; overflow: hidden; }
+  .svg-wrap svg { width: 100%; height: auto; display: block; user-select: none; }
+  .narration { background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.3); border-radius: 9px; padding: 9px 12px; font-size: 13.5px; display: flex; flex-direction: column; gap: 4px; }
+  .narration .who { color: var(--cyan); font-weight: 700; }
+  .narration .why { color: var(--text); }
+  .anim-controls { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
+  .anim-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
+  .anim-btns { display: flex; gap: 6px; align-items: center; }
+  .scrub-wrap { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 180px; font-size: 12px; color: var(--muted); }
+  .scrub-wrap input[type="range"] { flex: 1; accent-color: var(--cyan); cursor: pointer; }
+  .speed-wrap { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .speed-wrap input[type="range"] { width: 95px; accent-color: var(--emerald); cursor: pointer; }
+  .step-box { background: var(--panel2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; font-size: 13.5px; }
+  .step-label { font-size: 12px; font-weight: 700; color: var(--cyan); margin-bottom: 3px; }
+  .step-box.gold { border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.07); }
+  .step-box.gold .step-label { color: var(--amber); }
+  table.mini-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
+  table.mini-tbl th, table.mini-tbl td { border: 1px solid var(--border); padding: 5px 7px; text-align: left; }
+  table.mini-tbl th { background: var(--panel3); color: var(--cyan); }
+  .quiz-box { background: #0e192d; border: 1.5px solid rgba(52,211,153,0.4); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .quiz-title { font-size: 13px; font-weight: 700; color: var(--emerald); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .quiz-q { font-size: 13.5px; color: #fff; font-weight: 500; }
+  .quiz-opts { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .opt-btn { text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 13px; cursor: pointer; }
+  .opt-btn:hover { border-color: var(--cyan); }
+  .opt-btn.correct { border-color: var(--emerald); background: rgba(52,211,153,0.16); color: #fff; }
+  .opt-btn.wrong { border-color: var(--rose); background: rgba(251,113,133,0.16); color: #fff; }
+  .quiz-feedback { font-size: 12.5px; padding: 7px 9px; border-radius: 7px; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.35); color: #bbf7d0; }
+  .quiz-feedback.no { background: rgba(251,113,133,0.12); border: 1px solid rgba(251,113,133,0.35); color: #fecdd3; }
+  .bottombar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px; }
+  .kbd-hint { font-size: 12px; color: var(--muted); }
+
+/* === 统一阅读顺序与焦点引导层（2026-12-17 升级） === */
+.focus-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; background: #0f1b2e; border: 1px solid #334e7a; border-radius: 10px;
+  padding: 8px 12px; font-size: 13px;
+}
+.focus-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.f-btn {
+  padding: 5px 11px; border-radius: 999px; border: 1px solid #334e7a;
+  background: #162238; color: #93a4bf; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  transition: all 0.15s;
+}
+.f-btn:hover { border-color: #38bdf8; color: #fff; }
+.f-btn.active { background: #38bdf8; color: #06101c; border-color: #38bdf8; box-shadow: 0 0 12px rgba(56,189,248,0.35); }
+.zone-tag {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800;
+  letter-spacing: 0.3px; padding: 3px 10px; border-radius: 6px; width: fit-content;
+  margin-bottom: 2px;
+}
+.zone-tag.z1 { background: rgba(56,189,248,0.18); color: #38bdf8; border: 1px solid rgba(56,189,248,0.45); }
+.zone-tag.z2 { background: rgba(251,191,36,0.16); color: #fbbf24; border: 1px solid rgba(251,191,36,0.45); }
+.zone-tag.z3 { background: rgba(52,211,153,0.16); color: #34d399; border: 1px solid rgba(52,211,153,0.45); }
+/* 聚焦模式视觉层次：当前焦点高亮，其余温和退后不抢眼 */
+body.focus-1 #right-panel { border-color: #38bdf8 !important; box-shadow: 0 0 0 2px rgba(56,189,248,0.28); }
+body.focus-1 main.stage-grid > section:first-child { opacity: 0.72; transition: opacity 0.2s; }
+body.focus-1 main.stage-grid > section:first-child:hover { opacity: 1; }
+body.focus-1 #right-panel .quiz-box { opacity: 0.65; }
+body.focus-1 #right-panel .quiz-box:hover { opacity: 1; }
+
+body.focus-2 main.stage-grid > section:first-child { border-color: #fbbf24 !important; box-shadow: 0 0 0 2px rgba(251,191,36,0.32); }
+body.focus-2 #right-panel { opacity: 0.7; transition: opacity 0.2s; }
+body.focus-2 #right-panel:hover { opacity: 1; }
+
+body.focus-3 #right-panel .quiz-box { border-color: #34d399 !important; box-shadow: 0 0 0 2px rgba(52,211,153,0.4); opacity: 1 !important; }
+body.focus-3 #right-panel .step-box { opacity: 0.35; filter: blur(0.4px); transition: all 0.2s; }
+body.focus-3 #right-panel .step-box:hover { opacity: 0.95; filter: none; }
+body.focus-3 main.stage-grid > section:first-child { opacity: 0.55; }
+
+/* 手机端优先把 Step 1（讲人话）放在最上面，再看 Step 2 动画 */
+@media (max-width: 980px) {
+  .stage-grid { display: flex !important; flex-direction: column; }
+  #right-panel { order: -1; }
+}
+.home-link {
+  text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 10px; border-radius: 8px; border: 1px solid #38bdf8;
+  background: rgba(56,189,248,0.12); color: #38bdf8; font-size: 12.5px; font-weight: 700;
+}
+.home-link:hover { background: #38bdf8; color: #06101c; }
+.next-lec-link {
+  text-decoration: none; padding: 6px 12px; border-radius: 8px;
+  background: #34d399; color: #051610; font-size: 13px; font-weight: 700;
+}
+.next-lec-link:hover { filter: brightness(1.08); }
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">08 · 电机全景课程地图（10 分钟零公式导览）</span>
+      <span class="pill">骨架：由具体到抽象</span>
+      <span class="pill amber" id="scene-badge">第 1 幕 / 共 3 幕</span>
+    </div>
+    <div class="top-actions">
+      <div class="scene-dots" id="scene-dots"></div>
+      <span class="pill emerald" id="score-pill">自测 0/3（≥2 过关）</span>
+    </div>
+  </header>
+
+  <section class="headline">
+    <h1 id="scene-title">加载中…</h1>
+    <div class="hook" id="scene-hook"></div>
+  </section>
+
+  <main class="stage-grid">
+    <section class="card">
+      <div class="card-head"><div class="badge-row" id="stage-badges"></div></div>
+      <div class="svg-wrap"><svg id="stage-svg" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div class="narration">
+        <div class="who" id="narration-who">现在谁在动：—</div>
+        <div class="why" id="narration-why">为什么：—</div>
+      </div>
+      <div class="anim-controls">
+        <div class="anim-row">
+          <div class="anim-btns">
+            <button class="btn" id="btn-step-back">⏮ 上一步</button>
+            <button class="btn primary" id="btn-play">▶ 播放</button>
+            <button class="btn" id="btn-step-fwd">⏭ 下一步</button>
+          </div>
+          <div class="speed-wrap">
+            <span>速度</span>
+            <input type="range" id="speed-slider" min="1.5" max="4.0" step="0.5" value="2.0">
+            <span id="speed-val">2.0 秒/格</span>
+          </div>
+        </div>
+        <div class="anim-row">
+          <div class="scrub-wrap">
+            <span id="step-indicator">格 1/3</span>
+            <input type="range" id="scrub-slider" min="0" max="100" step="1" value="0">
+            <span id="time-indicator">t = 0.00</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="card" id="right-panel"></section>
+  </main>
+
+  <footer class="bottombar">
+    <button class="btn" id="btn-prev-scene">← 上一幕</button>
+    <span class="kbd-hint">快捷键：← / → 切幕，空格 播放/暂停 ｜ 零公式聊天版，先建立全课程 GPS 地图</span>
+    <button class="btn primary" id="btn-next-scene">下一幕 →</button>
+  </footer>
+</div>
+
+<script>
+function el(tag, attrs = {}, text = "") {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text) n.textContent = text;
+  return n;
+}
+function drawBox(svg, x, y, w, h, t1, t2, col, on) {
+  svg.appendChild(el("rect", { x, y, width: w, height: h, rx: 9, fill: on ? "#1b2c4a" : "#111a2b", stroke: col, "stroke-width": on ? 3 : 1.8 }));
+  svg.appendChild(el("text", { x: x + w/2, y: y + h/2 - 6, fill: "#fff", "font-size": 13, "text-anchor": "middle", "font-weight": "700", "font-family": "sans-serif" }, t1));
+  svg.appendChild(el("text", { x: x + w/2, y: y + h/2 + 13, fill: col, "font-size": 11.5, "text-anchor": "middle", "font-family": "sans-serif" }, t2));
+}
+function drawLabel(svg, x, y, txt, color = "#e6edf7", size = 13, anchor = "middle", weight = "600") {
+  return svg.appendChild(el("text", { x, y, fill: color, "font-size": size, "text-anchor": anchor, "font-weight": weight, "font-family": "sans-serif" }, txt));
+}
+
+const SCENES = [
+  {
+    id: 1,
+    shortTitle: "5大板块各自是谁、用在哪",
+    title: "第 1 幕 · 这门课到底教哪 5 块？各自在现实世界干啥用？",
+    hook: "机器人关节靠永磁同步、工厂水泵靠感应、老式起重机和玩具车靠直流、电网升压靠变压器！",
+    badges: [{ text: "零公式地图", cls: "" }, { text: "已核实 · 雨课堂 34 份课件目录", cls: "emerald" }],
+    stepsCount: 3,
+    stepLabels: ["1. 基础磁路 + 变压器(跳过)", "2. 直流电机（好调速但有电刷）", "3. 交流家族：同步(机器人) vs 感应(工厂)"],
+    stepsContent: [
+      {
+        label: "① 一张表认清全书 5 大板块",
+        body: `<table class="mini-tbl">
+          <tr><th>板块</th><th>一句人话</th><th>现实用在哪</th></tr>
+          <tr><td><strong>基础原理与磁路</strong></td><td>磁路、铁耗、机电两条腿</td><td>全书底层积木</td></tr>
+          <tr><td><strong>直流电机</strong></td><td>通直流、带换向器电刷，调速极直白</td><td>老起重机、小车、直流伺服</td></tr>
+          <tr><td><strong>交流电机理论</strong></td><td>三相对称旋转磁场 + dq 坐标变换</td><td>同步与感应的共同内功</td></tr>
+          <tr><td><strong>同步电机(含PMSM)</strong></td><td>转子自带磁铁，同速不打滑</td><td><strong>机器人关节、电动车、发电机</strong></td></tr>
+          <tr><td><strong>感应(异步)电机</strong></td><td>鼠笼转子皮实便宜，靠转差转</td><td>工厂风机、水泵、空调压缩机</td></tr>
+        </table>`
+      },
+      {
+        label: "② 为什么课程一会儿叫《机器人驱动与控制》，一会儿叫《电机与拖动》？",
+        cls: "gold",
+        body: `传统电气专业叫《电机与拖动》（偏重电机本体 + 拖动机械特性），你们机器人工程培养方案把它升级更名为《机器人驱动与控制》（补了永磁同步 PMSM 和 FOC 矢量控制），雨课堂挂的还是《电机学》——<strong>底层是同一门课，只是考题重心放在直流/同步/感应三大电机！</strong>`
+      }
+    ],
+    quiz: {
+      q: "【检查题 1】以下哪种电机因为皮实耐造、无永磁体、成本低，是工业工厂风机/水泵的绝对主力；而哪种电机是现代机器人关节伺服的首选？",
+      options: [
+        "A. 工厂主力：感应（异步）电机；机器人关节首选：永磁同步电机 (PMSM)",
+        "B. 工厂主力：直流电机；机器人关节首选：变压器",
+        "C. 两者全用变压器"
+      ],
+      ans: 0,
+      explain: "选 A！感应电机靠皮实便宜统治工业界，永磁同步电机靠高功率密度+无电刷+FOC快响应统治机器人关节和新能源车！"
+    },
+    narrate(t) {
+      const s = Math.min(2, Math.floor(t * 3));
+      const m = [
+        ["底座：基础原理（磁路/铁耗）与交流理论（旋转磁场/dq）撑起整座大厦", "变压器部分本次按计划跳过，不花冤枉时间！"],
+        ["左柱：直流电机 —— 控制最直白，机械特性就是一条直线", "它是理解所有电机调速与双闭环的最好入门垫脚石。"],
+        ["右双柱：同步电机（机器人核心）+ 感应电机（工业主力）", "搞定这三根柱子，整张卷子 80% 以上的分全在手里！"]
+      ];
+      return { who: m[s][0], why: m[s][1] };
+    },
+    render(svg, t) {
+      const s = Math.min(2, Math.floor(t * 3));
+      svg.appendChild(el("rect", { x: 16, y: 14, width: 608, height: 372, rx: 10, fill: "#0e1729", stroke: "#2a3c5f" }));
+      drawLabel(svg, 320, 40, "《电机与拖动 / 机器人驱动与控制》知识大厦", "#fff", 14.5);
+      drawBox(svg, 46, 290, 548, 66, "底层地基：00 基础磁路与铁耗  +  04 电路功率与相量图", "没这块地基，看相量图和铁耗就会发懵", "#38bdf8", s === 0);
+      drawBox(svg, 46, 174, 170, 96, "02 & 07 直流电机", "直线特性 · 起动 · 制动", "#fbbf24", s === 1);
+      drawBox(svg, 235, 174, 170, 96, "01 同步电机(PMSM)", "功角θ · 过励 · 机器人!", "#34d399", s === 2);
+      drawBox(svg, 424, 174, 170, 96, "03 感应(异步)电机", "转差s · T型 · 反接制动", "#a78bfa", s === 2);
+      drawBox(svg, 46, 74, 548, 76, "顶层控制：05 电机控制（单闭环 → 双闭环 → FOC）+ 06 稳定性看图", "所有电机最终都要落地到“怎么稳住、怎么控得快”！", "#fb923c", s === 2);
+    }
+  },
+  {
+    id: 2,
+    shortTitle: "师兄为什么说这门课最难？",
+    title: "第 2 幕 · 师兄为什么说“电机拖动”最难？—— 因为它同时考 3 层语言！",
+    hook: "电（电压电流）+ 磁（磁通气隙）+ 机（转速转矩）三层混在一起，死记公式必崩，按因果链串起来立刻变简单！",
+    badges: [{ text: "学习方法", cls: "amber" }, { text: "针对 12-21 重修突击", cls: "emerald" }],
+    stepsCount: 2,
+    stepLabels: ["1. 为什么难：电-磁-机三层切换", "2. 怎么破：先做卷子、用讲义补洞"],
+    stepsContent: [
+      {
+        label: "① 揭秘：为什么感觉这课“字都认识但连起来难受”？",
+        body: `普通课程只讲一层（电路只管电，力学只管力），而电机学一句话里同时跳三层：<strong>“加电压(电) → 建磁通(磁) → 出转矩带负载(机) → 转速变了又反过来改反电动势(电)！”</strong><br>
+        不把这套来回反馈的因果看成动画，光盯着纸面公式肯定头大。`
+      },
+      {
+        label: "② 离 12-21 考试只剩 4 天，最稳过关策略（80 分路线）",
+        cls: "gold",
+        body: `1. <strong>坚决放弃高耗时低回报块：</strong>变压器计算、齿轮折算（综合 1、2）直接战略性放弃，守住剩余 80+ 分盘子；<br>
+        2. <strong>必拿大头：</strong>直流综合 4（12分）+ 异步综合 3（12分）+ 凸极向量图简答 1（8分）+ 稳定性简答 2（6分）+ 先加励磁简答 3（6分）= <strong>44 分大题稳吃</strong>，再加选择填空判断轻松过线！`
+      }
+    ],
+    quiz: {
+      q: "【检查题 2】在剩余 4 天考前突击中，以下哪种复习节奏最容易稳过不挂科？",
+      options: [
+        "A. 从教材第 1 页第一行开始逐字推导微积分公式",
+        "B. 战略放弃低性价比冷门大题，主攻高频计算/作图大题（综合3、综合4、简答1/2/3）+ 刷章测补缺口",
+        "C. 只背名词解释，一道计算题都不算"
+      ],
+      ans: 1,
+      explain: "选 B！抓大放小、手把手算透真题大题，才是重修 4 天冲过线的最稳路线！"
+    },
+    narrate(t) {
+      return {
+        who: "旧卷 100 分大蛋糕切分：稳拿核心板块（约 76 分）vs 战略放弃板块（变压器+齿轮折算）",
+        why: "把有限的 4 天精力全砸在稳拿分块上，及格线（60 分）有足足 15+ 分安全垫！"
+      };
+    },
+    render(svg, t) {
+      svg.appendChild(el("rect", { x: 16, y: 14, width: 608, height: 372, rx: 10, fill: "#0e1729", stroke: "#2a3c5f" }));
+      drawLabel(svg, 320, 42, "2021-2022 旧卷分值结构与 4 天主攻地图", "#fff", 14.5);
+      const bars = [
+        { name: "填空/选择/判断 (非变压器)", pts: 31, col: "#38bdf8", tip: "用 00/01/02/03/04 讲义稳拿 ≥25分" },
+        { name: "简答 1+2+3 (向量图/稳态/励磁)", pts: 20, col: "#34d399", tip: "01/06/02 讲义全覆盖，目标 ≥16分" },
+        { name: "综合 3+4 (异步反接 + 直流能耗)", pts: 24, col: "#fbbf24", tip: "02/03 讲义逐问带算，目标 ≥20分" },
+        { name: "变压器 + 齿轮折算 (战略跳过)", pts: 25, col: "#64748b", tip: "性价比低，先不管！" }
+      ];
+      bars.forEach((b, i) => {
+        const y = 84 + i * 70;
+        const w = b.pts * 14;
+        svg.appendChild(el("rect", { x: 42, y, width: w, height: 28, rx: 6, fill: b.col, opacity: 0.88 }));
+        drawLabel(svg, 42 + w + 10, y + 19, `${b.pts} 分`, b.col, 13.5, "start");
+        drawLabel(svg, 42, y - 6, `${b.name}  —  ${b.tip}`, "#e6edf7", 12, "start");
+      });
+    }
+  },
+  {
+    id: 3,
+    shortTitle: "9 份讲义最佳刷题顺序",
+    title: "第 3 幕 · 这 9 份交互讲义怎么按顺序看最省脑子？",
+    hook: "先打地基（00 + 04）→ 再吃三大电机主菜（01 + 02 + 07 + 03）→ 最后冲刺作图与控制（06 + 05）！",
+    badges: [{ text: "复习路线图", cls: "emerald" }],
+    stepsCount: 2,
+    stepLabels: ["1. 推荐学习顺序（由浅入深）", "2. 手机碎片时间 vs 电脑大题时间"],
+    stepsContent: [
+      {
+        label: "① 推荐刷完这 9 份 HTML 的最佳顺序",
+        cls: "gold",
+        body: `1. <strong>出门/手机逛（地基 30 分钟）：</strong>08 全景地图 → 00 基础磁路铁耗 → 04 电路功率相量图；<br>
+        2. <strong>三大电机核心（主菜）：</strong>01 同步电机 → 02 直流电机 → 07 直流起动调速 → 03 感应电机；<br>
+        3. <strong>考前冲刺拉分：</strong>06 简答 2 稳定性看图（6分）+ 05 电机控制小包（20分钟）。`
+      },
+      {
+        label: "② 配合你的六天计划（12-17 ~ 12-20）",
+        body: `• <strong>12-17：</strong>刷完直流 + 机电两套章测（配 00、02、07 讲义查漏）；<br>
+        • <strong>12-18：</strong>清零所有错题与缺口；<br>
+        • <strong>12-19：</strong>感应 + 同步 + 交流章测（配 01、03、06 讲义）；<br>
+        • <strong>12-20：</strong>只过各讲义“第一轮速览/公式卡”，早睡迎战 12-21！`
+      }
+    ],
+    quiz: {
+      q: "【检查题 3】如果现在在手机上只有 10 分钟碎片时间，最适合先看哪类内容？",
+      options: [
+        "A. 拿出草稿纸硬推 12 分综合大题",
+        "B. 逛一遍讲义的“第一轮速览 / 词条卡”并做每幕末 1 道短检查题",
+        "C. 打开 491 页原始 PDF 从头往下滑"
+      ],
+      ans: 1,
+      explain: "选 B！短时高频 + 快反馈最适合手机碎片时间；大题留到电脑桌前拿笔照着 02/03/01 步进带算一遍！"
+    },
+    narrate(t) {
+      return {
+        who: "9 份 HTML 讲义完整拼图就位：全部单文件、暗色护眼、手机电脑双击即看！",
+        why: "祝 2026-12-21 重修一把稳过！"
+      };
+    },
+    render(svg, t) {
+      svg.appendChild(el("rect", { x: 16, y: 14, width: 608, height: 372, rx: 10, fill: "#0e1729", stroke: "#2a3c5f" }));
+      drawLabel(svg, 320, 42, "9 份交互讲义通关路线（00 ~ 08 全就位）", "#34d399", 15);
+      const grid = [
+        ["08 全景地图", "先看全局", "#38bdf8"], ["00 磁路铁耗", "清零判断1", "#38bdf8"], ["04 电路相量", "补超前滞后", "#a78bfa"],
+        ["01 同步电机", "选择5+简答1", "#34d399"], ["02 直流电机", "简答3+综合4", "#fbbf24"], ["07 直流起调", "起动+三调速", "#fbbf24"],
+        ["03 感应电机", "填空7+综合3", "#34d399"], ["06 简答2稳态", "A稳B稳C不稳", "#fb7185"], ["05 电机控制", "单/双环+FOC", "#fb923c"]
+      ];
+      grid.forEach((g, i) => {
+        const col = i % 3, row = Math.floor(i / 3);
+        drawBox(svg, 38 + col * 194, 78 + row * 94, 178, 74, g[0], g[1], g[2], true);
+      });
+    }
+  }
+];
+
+const state = { sceneIdx: 0, playing: false, t: 0, secPerStep: 2.0, lastTs: 0, answers: {} };
+const els = {
+  dots: document.getElementById("scene-dots"), badge: document.getElementById("scene-badge"),
+  scorePill: document.getElementById("score-pill"), title: document.getElementById("scene-title"),
+  hook: document.getElementById("scene-hook"), stageBadges: document.getElementById("stage-badges"),
+  svg: document.getElementById("stage-svg"), who: document.getElementById("narration-who"),
+  why: document.getElementById("narration-why"), btnBack: document.getElementById("btn-step-back"),
+  btnPlay: document.getElementById("btn-play"), btnFwd: document.getElementById("btn-step-fwd"),
+  speedSlider: document.getElementById("speed-slider"), speedVal: document.getElementById("speed-val"),
+  stepInd: document.getElementById("step-indicator"), scrub: document.getElementById("scrub-slider"),
+  timeInd: document.getElementById("time-indicator"), rightPanel: document.getElementById("right-panel"),
+  btnPrevScene: document.getElementById("btn-prev-scene"), btnNextScene: document.getElementById("btn-next-scene")
+};
+function currentScene() { return SCENES[state.sceneIdx]; }
+function updateScorePill() {
+  const ok = Object.values(state.answers).filter(a => a.correct).length;
+  const done = Object.keys(state.answers).length;
+  els.scorePill.textContent = `自测 ${ok}/3（已答 ${done}，≥2 过关）`;
+  els.scorePill.className = "pill " + (ok >= 2 ? "emerald" : "amber");
+}
+function renderDots() {
+  els.dots.innerHTML = "";
+  SCENES.forEach((sc, idx) => {
+    const b = document.createElement("button");
+    b.className = "dot-btn" + (idx === state.sceneIdx ? " active" : "") + (state.answers[sc.id]?.correct ? " done" : "");
+    b.textContent = sc.id; b.onclick = () => gotoScene(idx); els.dots.appendChild(b);
+  });
+}
+function renderRightPanel() {
+  const sc = currentScene(); els.rightPanel.innerHTML = "";
+  sc.stepsContent.forEach(st => {
+    const box = document.createElement("div"); box.className = "step-box" + (st.cls ? " " + st.cls : "");
+    box.innerHTML = `<div class="step-label">${st.label}</div><div>${st.body}</div>`;
+    els.rightPanel.appendChild(box);
+  });
+  const qz = document.createElement("div"); qz.className = "quiz-box";
+  const saved = state.answers[sc.id];
+  qz.innerHTML = `<div class="quiz-title"><span>第 ${sc.id} 幕检查题</span>${saved ? `<span class="pill ${saved.correct ? "emerald" : "rose"}">${saved.correct ? "已答对" : "看解析"}</span>` : ""}</div><div class="quiz-q">${sc.quiz.q}</div><div class="quiz-opts"></div><div class="quiz-feedback ${saved ? "show " + (saved.correct ? "ok" : "no") : ""}">${saved ? (saved.correct ? "✓ 答对了！" : "✕ 再看看。") + sc.quiz.explain : ""}</div>`;
+  const optsEl = qz.querySelector(".quiz-opts");
+  sc.quiz.options.forEach((optTxt, idx) => {
+    const btn = document.createElement("button"); btn.className = "opt-btn";
+    if (saved) { if (idx === sc.quiz.ans) btn.classList.add("correct"); else if (idx === saved.selected && !saved.correct) btn.classList.add("wrong"); }
+    btn.textContent = optTxt;
+    btn.onclick = () => { state.answers[sc.id] = { selected: idx, correct: idx === sc.quiz.ans }; updateScorePill(); renderDots(); renderRightPanel(); };
+    optsEl.appendChild(btn);
+  });
+  els.rightPanel.appendChild(qz);
+}
+function renderFrame(t) {
+  const sc = currentScene(); const cT = Math.max(0, Math.min(1, t)); state.t = cT;
+  els.svg.innerHTML = ""; sc.render(els.svg, cT);
+  const nar = sc.narrate(cT);
+  els.who.textContent = "现在谁在动：" + nar.who; els.why.textContent = "为什么：" + nar.why;
+  const curStep = Math.min(sc.stepsCount, Math.floor(cT * sc.stepsCount) + 1);
+  els.stepInd.textContent = `格 ${curStep}/${sc.stepsCount}`; els.scrub.value = Math.round(cT * 100); els.timeInd.textContent = `t = ${cT.toFixed(2)}`;
+}
+function renderPlayBtn() { els.btnPlay.textContent = state.playing ? "⏸ 暂停" : "▶ 播放"; }
+function gotoScene(idx) {
+  state.sceneIdx = Math.max(0, Math.min(SCENES.length - 1, idx)); state.playing = false; state.t = 0.08;
+  const sc = currentScene();
+  els.badge.textContent = `第 ${sc.id} 幕 / 共 3 幕`; els.title.textContent = sc.title; els.hook.textContent = sc.hook;
+  els.stageBadges.innerHTML = sc.badges.map(b => `<span class="pill ${b.cls}">${b.text}</span>`).join("");
+  els.btnPrevScene.disabled = state.sceneIdx === 0; els.btnNextScene.disabled = state.sceneIdx === SCENES.length - 1;
+  renderDots(); renderRightPanel(); renderPlayBtn(); renderFrame(state.t);
+}
+els.btnPlay.onclick = () => { state.playing = !state.playing; if (state.playing && state.t >= 0.99) state.t = 0; state.lastTs = performance.now(); renderPlayBtn(); };
+function stepMove(dir) {
+  state.playing = false; renderPlayBtn(); const sc = currentScene();
+  const nextIdx = Math.max(0, Math.min(sc.stepsCount - 1, Math.floor(state.t * sc.stepsCount + 1e-6) + dir));
+  renderFrame((nextIdx + 0.35) / sc.stepsCount);
+}
+els.btnBack.onclick = () => stepMove(-1); els.btnFwd.onclick = () => stepMove(1);
+els.scrub.oninput = () => { state.playing = false; renderPlayBtn(); renderFrame(Number(els.scrub.value) / 100); };
+els.speedSlider.oninput = () => { state.secPerStep = Number(els.speedSlider.value); els.speedVal.textContent = `${state.secPerStep.toFixed(1)} 秒/格`; };
+els.btnPrevScene.onclick = () => gotoScene(state.sceneIdx - 1); els.btnNextScene.onclick = () => gotoScene(state.sceneIdx + 1);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft") gotoScene(state.sceneIdx - 1); else if (e.key === "ArrowRight") gotoScene(state.sceneIdx + 1);
+  else if (e.key === " " && document.activeElement.tagName !== "BUTTON" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); els.btnPlay.click(); }
+});
+function tick(now) {
+  if (state.playing) {
+    const dt = (now - state.lastTs) / 1000; state.lastTs = now;
+    let nextT = state.t + dt / (currentScene().stepsCount * state.secPerStep);
+    if (nextT >= 1) { nextT = 1; state.playing = false; renderPlayBtn(); }
+    renderFrame(nextT);
+  } else { state.lastTs = now; }
+  requestAnimationFrame(tick);
+}
+updateScorePill(); gotoScene(0); requestAnimationFrame(tick);
+
+/* === 阅读顺序与焦点引导脚本（2026-12-17） === */
+(function initReadingFocus() {
+  const topActions = document.querySelector(".top-actions");
+  if (topActions && !document.querySelector(".home-link")) {
+    const a = document.createElement("a");
+    a.className = "home-link";
+    a.href = "START_HERE_从这里开始.html";
+    a.textContent = "🏠 总目录（第 1/11 份）";
+    topActions.prepend(a);
+  }
+  const headline = document.querySelector(".headline");
+  if (headline && !document.querySelector(".focus-bar")) {
+    const bar = document.createElement("div");
+    bar.className = "focus-bar";
+    bar.innerHTML = `
+      <div class="focus-steps">
+        <span style="color:#fff;font-weight:700;">👀 本幕怎么看（按 1→2→3）：</span>
+        <button class="f-btn active" data-f="1">STEP 1 · 先看右栏人话</button>
+        <button class="f-btn" data-f="2">STEP 2 · 玩左栏动画</button>
+        <button class="f-btn" data-f="3">STEP 3 · 遮正文做自测</button>
+        <button class="f-btn" data-f="all">全部平铺</button>
+      </div>
+      <div style="font-size:12px;color:#93a4bf;">点按钮自动高亮当前该看的区域</div>
+    `;
+    headline.insertAdjacentElement("afterend", bar);
+    const setFocus = (mode) => {
+      document.body.classList.remove("focus-1", "focus-2", "focus-3");
+      if (mode !== "all") document.body.classList.add("focus-" + mode);
+      bar.querySelectorAll(".f-btn").forEach(b => b.classList.toggle("active", b.dataset.f === mode));
+      if (mode === "2") document.querySelector("main.stage-grid > section:first-child")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (mode === "3") document.querySelector("#right-panel .quiz-box")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+    bar.querySelectorAll(".f-btn").forEach(b => b.onclick = () => setFocus(b.dataset.f));
+    setFocus("1");
+  }
+  // 给左栏动画区加 STEP 2 标签
+  const stageHead = document.querySelector("main.stage-grid > section:first-child .card-head");
+  if (stageHead && !stageHead.querySelector(".zone-tag.z2")) {
+    const tag = document.createElement("span");
+    tag.className = "zone-tag z2";
+    tag.textContent = "STEP 2 · 动手看动画（点播放或下一步）";
+    stageHead.prepend(tag);
+  }
+  // 监听右栏重绘，自动补上 STEP 1 与 STEP 3 焦点标签
+  const rp = document.getElementById("right-panel");
+  const tagRightPanel = () => {
+    if (!rp) return;
+    if (!rp.querySelector(".zone-tag.z1")) {
+      const t1 = document.createElement("div");
+      t1.className = "zone-tag z1";
+      t1.textContent = "STEP 1 · 先从这里读（人话 + 拆公式）";
+      rp.prepend(t1);
+    }
+    const qz = rp.querySelector(".quiz-box");
+    if (qz && !qz.querySelector(".zone-tag.z3")) {
+      const t3 = document.createElement("div");
+      t3.className = "zone-tag z3";
+      t3.textContent = "STEP 3 · 闭卷做这题检验";
+      qz.prepend(t3);
+    }
+  };
+  if (rp) {
+    tagRightPanel();
+    new MutationObserver(tagRightPanel).observe(rp, { childList: true });
+  }
+  // 底部栏加“下一份讲义”入口
+  const bottombar = document.querySelector(".bottombar");
+  if (bottombar && !bottombar.querySelector(".next-lec-link")) {
+    const wrap = document.createElement("div");
+    wrap.style.display = "flex";
+    wrap.style.gap = "8px";
+    wrap.style.alignItems = "center";
+    const nextSceneBtn = document.getElementById("btn-next-scene");
+    if (nextSceneBtn) {
+      nextSceneBtn.parentNode.insertBefore(wrap, nextSceneBtn);
+      wrap.appendChild(nextSceneBtn);
+      wrap.insertAdjacentHTML("beforeend", `<a class="next-lec-link" href="00_基础原理与磁路含铁耗_20261217.html">下一份（第 2/11 份：00 磁路与铁耗）→</a>`);
+    }
+  }
+})();
+
+</script>
+</body>
+</html>

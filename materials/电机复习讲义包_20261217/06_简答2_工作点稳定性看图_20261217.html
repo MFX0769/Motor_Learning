@@ -1,0 +1,646 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+<title>06 简答 2 专项：图 2 曲线识别与 A/B/C 工作点稳定性</title>
+<style>
+  :root { --bg: #0b101b; --panel: #111a2b; --panel2: #162238; --panel3: #1d2b45; --border: #2a3c5f; --text: #e6edf7; --muted: #93a4bf; --cyan: #38bdf8; --amber: #fbbf24; --emerald: #34d399; --rose: #fb7185; --violet: #a78bfa; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; line-height: 1.58; min-height: 100vh; }
+  .app { display: flex; flex-direction: column; min-height: 100vh; max-width: 1440px; margin: 0 auto; padding: 10px 14px 14px; gap: 10px; }
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px; }
+  .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .brand-title { font-size: 16px; font-weight: 700; color: #fff; }
+  .pill { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel2); color: var(--cyan); white-space: nowrap; }
+  .pill.amber { color: var(--amber); border-color: rgba(251,191,36,0.35); background: rgba(251,191,36,0.08); }
+  .pill.emerald { color: var(--emerald); border-color: rgba(52,211,153,0.35); background: rgba(52,211,153,0.08); }
+  .pill.rose { color: var(--rose); border-color: rgba(251,113,133,0.35); background: rgba(251,113,133,0.08); }
+  .pill.violet { color: var(--violet); border-color: rgba(167,139,250,0.35); background: rgba(167,139,250,0.08); }
+  .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .scene-dots { display: flex; align-items: center; gap: 5px; }
+  .dot-btn { width: 30px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: var(--panel2); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; }
+  .dot-btn.active { background: var(--rose); color: #fff; border-color: var(--rose); }
+  .dot-btn.done { border-color: var(--emerald); color: var(--emerald); }
+  .btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn:hover { border-color: var(--cyan); color: #fff; }
+  .btn.primary { background: var(--rose); color: #fff; border-color: var(--rose); }
+  .btn.active-tab { background: rgba(251,113,133,0.2); border-color: var(--rose); color: var(--rose); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .headline { background: linear-gradient(90deg, rgba(251,113,133,0.14), rgba(17,26,43,0.92)); border: 1px solid var(--border); border-left: 4px solid var(--rose); border-radius: 10px; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .headline h1 { margin: 0; font-size: 19px; color: #fff; }
+  .hook { font-size: 13.5px; color: var(--amber); font-weight: 500; }
+  .stage-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; flex: 1; align-items: start; }
+  @media (max-width: 980px) { .stage-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .svg-wrap { background: #080d17; border: 1px solid var(--border); border-radius: 10px; padding: 6px; overflow: hidden; }
+  .svg-wrap svg { width: 100%; height: auto; display: block; user-select: none; }
+  .orig-wrap { display: none; flex-direction: column; gap: 8px; background: #080d17; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+  .orig-wrap.show { display: flex; }
+  .orig-wrap img { max-width: 100%; max-height: 360px; object-fit: contain; border-radius: 8px; margin: 0 auto; background: #fff; padding: 4px; }
+  .param-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--panel2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-size: 13px; }
+  .param-bar label { color: var(--muted); font-weight: 600; }
+  .narration { background: rgba(251,113,133,0.09); border: 1px solid rgba(251,113,133,0.35); border-radius: 9px; padding: 9px 12px; font-size: 13.5px; display: flex; flex-direction: column; gap: 4px; }
+  .narration .who { color: var(--rose); font-weight: 700; }
+  .narration .why { color: var(--text); }
+  .anim-controls { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
+  .anim-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
+  .anim-btns { display: flex; gap: 6px; align-items: center; }
+  .scrub-wrap { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 180px; font-size: 12px; color: var(--muted); }
+  .scrub-wrap input[type="range"] { flex: 1; accent-color: var(--rose); cursor: pointer; }
+  .speed-wrap { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .speed-wrap input[type="range"] { width: 95px; accent-color: var(--emerald); cursor: pointer; }
+  .step-box { background: var(--panel2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; font-size: 13.5px; }
+  .step-label { font-size: 12px; font-weight: 700; color: var(--cyan); margin-bottom: 3px; }
+  .step-box.warn { border-color: rgba(251,113,133,0.45); background: rgba(251,113,133,0.07); }
+  .step-box.warn .step-label { color: var(--rose); }
+  .step-box.gold { border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.07); }
+  .step-box.gold .step-label { color: var(--amber); }
+  .eq-block { background: #0a1220; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin: 6px 0 3px; text-align: center; font-size: 15px; color: #fff; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.9em; line-height: 1.15; }
+  .frac .num { border-bottom: 1.5px solid #e6edf7; padding: 0 4px 2px; }
+  .frac .den { padding: 2px 4px 0; }
+  .quiz-box { background: #0e192d; border: 1.5px solid rgba(52,211,153,0.4); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .quiz-title { font-size: 13px; font-weight: 700; color: var(--emerald); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .quiz-q { font-size: 13.5px; color: #fff; font-weight: 500; }
+  .quiz-opts { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .opt-btn { text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 13px; cursor: pointer; }
+  .opt-btn:hover { border-color: var(--cyan); }
+  .opt-btn.correct { border-color: var(--emerald); background: rgba(52,211,153,0.16); color: #fff; }
+  .opt-btn.wrong { border-color: var(--rose); background: rgba(251,113,133,0.16); color: #fff; }
+  .quiz-feedback { font-size: 12.5px; padding: 7px 9px; border-radius: 7px; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.35); color: #bbf7d0; }
+  .quiz-feedback.no { background: rgba(251,113,133,0.12); border: 1px solid rgba(251,113,133,0.35); color: #fecdd3; }
+  .bottombar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px; }
+  .kbd-hint { font-size: 12px; color: var(--muted); }
+
+/* === 统一阅读顺序与焦点引导层（2026-12-17 升级） === */
+.focus-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; background: #0f1b2e; border: 1px solid #334e7a; border-radius: 10px;
+  padding: 8px 12px; font-size: 13px;
+}
+.focus-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.f-btn {
+  padding: 5px 11px; border-radius: 999px; border: 1px solid #334e7a;
+  background: #162238; color: #93a4bf; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  transition: all 0.15s;
+}
+.f-btn:hover { border-color: #38bdf8; color: #fff; }
+.f-btn.active { background: #38bdf8; color: #06101c; border-color: #38bdf8; box-shadow: 0 0 12px rgba(56,189,248,0.35); }
+.zone-tag {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800;
+  letter-spacing: 0.3px; padding: 3px 10px; border-radius: 6px; width: fit-content;
+  margin-bottom: 2px;
+}
+.zone-tag.z1 { background: rgba(56,189,248,0.18); color: #38bdf8; border: 1px solid rgba(56,189,248,0.45); }
+.zone-tag.z2 { background: rgba(251,191,36,0.16); color: #fbbf24; border: 1px solid rgba(251,191,36,0.45); }
+.zone-tag.z3 { background: rgba(52,211,153,0.16); color: #34d399; border: 1px solid rgba(52,211,153,0.45); }
+/* 聚焦模式视觉层次：当前焦点高亮，其余温和退后不抢眼 */
+body.focus-1 #right-panel { border-color: #38bdf8 !important; box-shadow: 0 0 0 2px rgba(56,189,248,0.28); }
+body.focus-1 main.stage-grid > section:first-child { opacity: 0.72; transition: opacity 0.2s; }
+body.focus-1 main.stage-grid > section:first-child:hover { opacity: 1; }
+body.focus-1 #right-panel .quiz-box { opacity: 0.65; }
+body.focus-1 #right-panel .quiz-box:hover { opacity: 1; }
+
+body.focus-2 main.stage-grid > section:first-child { border-color: #fbbf24 !important; box-shadow: 0 0 0 2px rgba(251,191,36,0.32); }
+body.focus-2 #right-panel { opacity: 0.7; transition: opacity 0.2s; }
+body.focus-2 #right-panel:hover { opacity: 1; }
+
+body.focus-3 #right-panel .quiz-box { border-color: #34d399 !important; box-shadow: 0 0 0 2px rgba(52,211,153,0.4); opacity: 1 !important; }
+body.focus-3 #right-panel .step-box { opacity: 0.35; filter: blur(0.4px); transition: all 0.2s; }
+body.focus-3 #right-panel .step-box:hover { opacity: 0.95; filter: none; }
+body.focus-3 main.stage-grid > section:first-child { opacity: 0.55; }
+
+/* 手机端优先把 Step 1（讲人话）放在最上面，再看 Step 2 动画 */
+@media (max-width: 980px) {
+  .stage-grid { display: flex !important; flex-direction: column; }
+  #right-panel { order: -1; }
+}
+.home-link {
+  text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 10px; border-radius: 8px; border: 1px solid #38bdf8;
+  background: rgba(56,189,248,0.12); color: #38bdf8; font-size: 12.5px; font-weight: 700;
+}
+.home-link:hover { background: #38bdf8; color: #06101c; }
+.next-lec-link {
+  text-decoration: none; padding: 6px 12px; border-radius: 8px;
+  background: #34d399; color: #051610; font-size: 13px; font-weight: 700;
+}
+.next-lec-link:hover { filter: brightness(1.08); }
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">06 · 旧卷简答 2（6分）：图 2 曲线识别与 A/B/C 稳定性</span>
+      <span class="pill">骨架：因果链</span>
+      <span class="pill amber" id="scene-badge">第 1 幕 / 共 3 幕</span>
+    </div>
+    <div class="top-actions">
+      <div class="scene-dots" id="scene-dots"></div>
+      <span class="pill emerald" id="score-pill">自测 0/3（≥2 过关）</span>
+    </div>
+  </header>
+
+  <section class="headline">
+    <h1 id="scene-title">加载中…</h1>
+    <div class="hook" id="scene-hook"></div>
+  </section>
+
+  <main class="stage-grid">
+    <section class="card">
+      <div class="card-head">
+        <div class="badge-row" id="stage-badges"></div>
+        <div class="badge-row">
+          <button class="btn active-tab" id="btn-view-svg">设计 SVG 互动图</button>
+          <button class="btn" id="btn-view-orig">查看旧卷图 2 原照</button>
+        </div>
+      </div>
+      <div class="svg-wrap" id="svg-wrap"><svg id="stage-svg" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div class="orig-wrap" id="orig-wrap">
+        <img src="data:image/jpeg;base64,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" alt="旧卷图2原照（已转正）">
+        <div style="font-size:12.5px;color:var(--amber);">[旧卷原图 · 已核实 旧试卷_第3-4页.jpg 转正截取] 注意：T_L1 是竖直线（恒转矩负载），T_L2 是过原点的上弯曲线（通风机负载），B 点在 T_em 下段与 T_L2 的交点！</div>
+      </div>
+      <div class="param-bar" id="param-bar" style="display:none;"></div>
+      <div class="narration">
+        <div class="who" id="narration-who">现在谁在动：—</div>
+        <div class="why" id="narration-why">为什么：—</div>
+      </div>
+      <div class="anim-controls">
+        <div class="anim-row">
+          <div class="anim-btns">
+            <button class="btn" id="btn-step-back">⏮ 上一步</button>
+            <button class="btn primary" id="btn-play">▶ 播放</button>
+            <button class="btn" id="btn-step-fwd">⏭ 下一步</button>
+          </div>
+          <div class="speed-wrap">
+            <span>速度</span>
+            <input type="range" id="speed-slider" min="1.5" max="4.0" step="0.5" value="2.0">
+            <span id="speed-val">2.0 秒/格</span>
+          </div>
+        </div>
+        <div class="anim-row">
+          <div class="scrub-wrap">
+            <span id="step-indicator">格 1/3</span>
+            <input type="range" id="scrub-slider" min="0" max="100" step="1" value="0">
+            <span id="time-indicator">t = 0.00</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="card" id="right-panel"></section>
+  </main>
+
+  <footer class="bottombar">
+    <button class="btn" id="btn-prev-scene">← 上一幕</button>
+    <span class="kbd-hint">快捷键：← / → 切幕，空格 播放/暂停 ｜ 核对原照后得出准确结论：A 稳定、B 稳定、C 不稳定！</span>
+    <button class="btn primary" id="btn-next-scene">下一幕 →</button>
+  </footer>
+</div>
+
+<script>
+function el(tag, attrs = {}, text = "") {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text) n.textContent = text;
+  return n;
+}
+function addArrowDefs(svg) {
+  const defs = el("defs");
+  const cols = { cyan: "#38bdf8", amber: "#fbbf24", emerald: "#34d399", rose: "#fb7185", violet: "#a78bfa", muted: "#93a4bf", white: "#fff" };
+  for (const [k, c] of Object.entries(cols)) {
+    const m = el("marker", { id: "arr-" + k, viewBox: "0 0 10 10", refX: "8", refY: "5", markerWidth: "6", markerHeight: "6", orient: "auto-start-reverse" });
+    m.appendChild(el("path", { d: "M 0 1.5 L 9 5 L 0 8.5 z", fill: c }));
+    defs.appendChild(m);
+  }
+  svg.appendChild(defs);
+}
+function drawArrow(svg, x1, y1, x2, y2, c, w = 2.6, dashed = false) {
+  const map = { cyan: "#38bdf8", amber: "#fbbf24", emerald: "#34d399", rose: "#fb7185", violet: "#a78bfa", muted: "#93a4bf", white: "#fff" };
+  const a = { x1, y1, x2, y2, stroke: map[c] || c, "stroke-width": w, "stroke-linecap": "round", "marker-end": `url(#arr-${c})` };
+  if (dashed) a["stroke-dasharray"] = "5 4";
+  svg.appendChild(el("line", a));
+}
+function drawLabel(svg, x, y, txt, color = "#e6edf7", size = 13, anchor = "middle", weight = "600") {
+  return svg.appendChild(el("text", { x, y, fill: color, "font-size": size, "text-anchor": anchor, "font-weight": weight, "font-family": "sans-serif" }, txt));
+}
+
+// 精确复刻旧卷图2 的坐标几何
+function drawBaseFig2(svg) {
+  const ox = 88, oy = 342;
+  drawArrow(svg, ox, oy, 560, oy, "muted", 2); // 横轴 Tem
+  drawArrow(svg, ox, oy, ox, 44, "muted", 2);  // 纵轴 n
+  drawLabel(svg, 565, oy + 5, "T_em", "#93a4bf", 13.5, "start");
+  drawLabel(svg, ox - 12, 48, "n", "#38bdf8", 14, "end");
+  drawLabel(svg, ox - 12, oy + 16, "O", "#93a4bf", 13);
+
+  // 1. 异步电动机机械特性曲线 T_em (从上端 n1 出发往右突到 Tmax，再折回左下到起动点)
+  svg.appendChild(el("path", {
+    d: `M ${ox} 76 C 170 105, 395 105, 395 148 C 395 190, 265 250, 255 342`,
+    fill: "none", stroke: "#38bdf8", "stroke-width": 3.2
+  }));
+  drawLabel(svg, 155, 86, "T_em (异步电机机械特性)", "#38bdf8", 12.5, "start");
+
+  // 2. T_L1 竖直线（恒转矩负载，x = 305）
+  svg.appendChild(el("line", { x1: 305, y1: 68, x2: 305, y2: oy, stroke: "#fbbf24", "stroke-width": 2.6 }));
+  drawLabel(svg, 314, 72, "T_L1 (恒转矩负载)", "#fbbf24", 12.5, "start");
+
+  // 3. T_L2 过原点的抛物线（通风机/泵类负载，T ∝ n²，在 n 竖直轴下向右弯曲变平）
+  svg.appendChild(el("path", {
+    d: `M ${ox} ${oy} Q 150 225, 485 178`,
+    fill: "none", stroke: "#a78bfa", "stroke-width": 2.8
+  }));
+  drawLabel(svg, 492, 182, "T_L2 (通风机负载)", "#a78bfa", 12.5, "start");
+
+  // 三个交点坐标：
+  // A ≈ (305, 114), B ≈ (336, 200), C ≈ (305, 224)
+  return { A: { x: 305, y: 114 }, B: { x: 336, y: 200 }, C: { x: 305, y: 224 } };
+}
+
+const SCENES = [
+  {
+    id: 1,
+    shortTitle: "3 分先到手：认清图 2 三条线",
+    title: "第 1 幕 · 认图先拿 3 分：图 2 里这三条线分别是什么曲线？",
+    hook: "千万别把 T_L1 看成水平线！横轴是转矩 T，所以竖直线 T_L1 才是恒转矩负载，弯线 T_L2 是通风机负载！",
+    badges: [{ text: "设计 SVG + 旧卷原照", cls: "violet" }, { text: "已核实 · 旧试卷_第3-4页.jpg 图2", cls: "emerald" }],
+    stepsCount: 3,
+    stepLabels: ["1. 蓝弯线：三相异步机机械特性", "2. 黄竖线：恒转矩负载 T_L1", "3. 紫弯线：通风机负载 T_L2"],
+    stepsContent: [
+      {
+        label: "① 第一问（3 分）直接照写三条曲线名！",
+        cls: "gold",
+        body: `1. <strong>T<sub>em</sub> 曲线（蓝线）：</strong>三相异步（感应）电动机的<strong>机械特性曲线</strong>（带最大转矩拐点）；<br>
+        2. <strong>T<sub>L1</sub> 直线（黄竖线）：</strong><strong>恒转矩负载</strong>机械特性曲线（不管转速 n 怎么变，横坐标转矩 T 恒定不变，所以是一条竖直线！）；<br>
+        3. <strong>T<sub>L2</sub> 曲线（紫弯线）：</strong><strong>通风机（泵类）负载</strong>机械特性曲线（过原点，T<sub>L2</sub> ∝ n²，转速越高风阻越大）。`
+      },
+      {
+        label: "② 交点 A、B、C 是什么？",
+        body: `交点意味着此时 <strong>T<sub>em</sub> = T<sub>L</sub></strong>（电机出力刚好等于负载阻力），电机理论上能在这三个转速匀速转——但<strong>“能平衡”不等于“能稳住”</strong>！下一幕用“轻推一下”法一秒判生死！`
+      }
+    ],
+    quiz: {
+      q: "【检查题 1 · 认图 3 分检验】图 2 中，横轴是转矩 T_em、纵轴是转速 n，为什么恒转矩负载 T_L1 画成一条竖直线？",
+      options: [
+        "A. 因为恒转矩意味着不管纵轴转速 n 多大，横轴转矩值始终恒定，所以是竖直线",
+        "B. 试卷印歪了，本来应该是水平线",
+        "C. 竖直线代表转速不变"
+      ],
+      ans: 0,
+      explain: "选 A！在横轴为 T、纵轴为 n 的坐标系里，T = 常数就是竖直线！"
+    },
+    narrate(t) {
+      const s = Math.min(2, Math.floor(t * 3));
+      const m = [
+        ["蓝色曲线 T_em 亮起：像一个向右鼓出来的“大肚子”，这就是三相异步电动机机械特性", "上面较平的一段是正常运行段，下面往左下收的是起动段。"],
+        ["黄色竖直线 T_L1 亮起：无论转速 n 高低，横坐标转矩恒定 = 恒转矩负载", "它跟异步机曲线交出两个点：上面的 A 点和下面的 C 点！"],
+        ["紫色过原点曲线 T_L2 亮起：转速越高阻力越猛 = 通风机/泵类负载", "它跟异步机下段交出 B 点——这里藏着全题最大的 3 分陷阱！"]
+      ];
+      return { who: m[s][0], why: m[s][1] };
+    },
+    render(svg, t) {
+      svg.appendChild(el("rect", { x: 14, y: 12, width: 612, height: 376, rx: 10, fill: "#0e1729", stroke: "#2a3c5f" }));
+      const pts = drawBaseFig2(svg);
+      ["A", "B", "C"].forEach(k => {
+        const p = pts[k];
+        svg.appendChild(el("circle", { cx: p.x, cy: p.y, r: 6.5, fill: "#fff", stroke: "#0b101b", "stroke-width": 2 }));
+        drawLabel(svg, p.x + (k === "A" ? -16 : 16), p.y + (k === "B" ? -10 : 12), k, "#fff", 14);
+      });
+    }
+  },
+  {
+    id: 2,
+    shortTitle: "3 分大陷阱：A、B、C 逐点微扰判稳",
+    title: "第 2 幕 · 千万别瞎背“下段就不稳”！—— 用“往下拽一下”逐点判 A、B、C",
+    hook: "假设突然来阵风把转速往下拽低一点点：谁在右边谁就大！电机大（能拉回去）= 稳定；负载大（越掉越惨）= 不稳定！",
+    badges: [{ text: "设计 SVG 扰动实验台", cls: "" }, { text: "已核实 · A稳定 / B稳定 / C不稳定", cls: "emerald" }],
+    stepsCount: 3,
+    stepLabels: ["1. 测 A 点：稳定！", "2. 测 B 点：大陷阱——也稳定！", "3. 测 C 点：不稳定（掉到堵转）！"],
+    params: { type: "toggle", key: "pt", label: "点选要测试的工作点（往下微扰看谁在右边）：", options: [
+      { v: "A", t: "测 A 点（稳定 ✓）" },
+      { v: "B", t: "测 B 点（大陷阱：稳定 ✓！）" },
+      { v: "C", t: "测 C 点（不稳定 ✕）" }
+    ] },
+    stepsContent: [
+      {
+        label: "① 一招通吃所有稳定题：“往下拽一点，看谁在右边！”",
+        body: `假设电机本来稳在交点上，突然被扰动<strong>转速略微下降（图上往下挪一点点，Δn &lt; 0）</strong>，横着往右看两条线谁在右边：<br>
+        • 若 <strong>T<sub>em</sub> 在右边（T<sub>em</sub> &gt; T<sub>L</sub>）</strong>：电机出力比负载大 ⇒ <strong>加速回到原交点 ⇒ 稳定！</strong><br>
+        • 若 <strong>T<sub>L</sub> 在右边（T<sub>em</sub> &lt; T<sub>L</sub>）</strong>：负载比电机狠 ⇒ <strong>转速越掉越低，回不去了 ⇒ 不稳定！</strong>`
+      },
+      {
+        label: "② 逐点判决（尤其盯死 B 点陷阱！）",
+        cls: "warn",
+        body: `• <strong>A 点（稳定 ✓）：</strong>往下微扰一点，蓝线 T<sub>em</sub> 跑到黄线 T<sub>L1</sub> 右边（T<sub>em</sub> &gt; T<sub>L1</sub>）⇒ 加速回 A 点！<br>
+        • <strong>B 点（★ 稳定 ✓！别上当！）：</strong>虽然 B 在异步机下段，但往下微扰一点，<strong>紫线 T<sub>L2</sub> 往左退得比蓝线更快</strong> ⇒ 蓝线 T<sub>em</sub> 依然在紫线 T<sub>L2</sub> 右边（T<sub>em</sub> &gt; T<sub>L2</sub>）⇒ 加速回 B 点！<br>
+        • <strong>C 点（不稳定 ✕）：</strong>往下微扰一点，蓝线 T<sub>em</sub> 缩到黄线 T<sub>L1</sub> 左边（T<sub>em</sub> &lt; T<sub>L1</sub>）⇒ 越减速越没劲，直接掉到停转！`
+      }
+    ],
+    quiz: {
+      q: "【检查题 2 · 简答 2 杀手锏】在旧卷图 2 中，A、B、C 三个工作点的稳定性分别是怎样的？",
+      options: [
+        "A. A 稳定，B 和 C 都不稳定（因为 B、C 都在下半段）",
+        "B. A 稳定，B 也稳定，只有 C 不稳定",
+        "C. 三个点全都稳定"
+      ],
+      ans: 1,
+      explain: "选 B！这是《电机与拖动》最经典的考题陷阱：稳定性不是单看电机曲线的斜率，而是看电机与负载两条曲线的相对位置（dTem/dn < dTL/dn）。在 B 点，通风机负载曲线更平，微扰降速时 Tem > TL2，所以 B 是稳定的！"
+    },
+    narrate(t, p) {
+      if (p.pt === "A") return { who: "在 A 点下方画一条绿水平虚线（转速略降）：蓝线 T_em 在黄线 T_L1 右边！", why: "T_em > T_L1 ⇒ 电机有多余加速度，自动把转速拉回 A 点 ⇒ A 点稳定！" };
+      if (p.pt === "B") return { who: "在 B 点下方画一条绿水平虚线（转速略降）：蓝线 T_em 居然在紫线 T_L2 右边！", why: "T_em > T_L2 ⇒ 转速自动回升到 B 点！虽然在异步机下段，但因通风机负载降得更快，B 点也是稳定的！" };
+      return { who: "在 C 点下方画一条红水平虚线（转速略降）：蓝线 T_em 缩到黄线 T_L1 左边了！", why: "T_em < T_L1 ⇒ 拖不动了，转速继续狂掉直到堵转停机 ⇒ C 点不稳定！" };
+    },
+    render(svg, t, p) {
+      svg.appendChild(el("rect", { x: 14, y: 12, width: 612, height: 376, rx: 10, fill: "#0e1729", stroke: "#2a3c5f" }));
+      const pts = drawBaseFig2(svg);
+      const cur = pts[p.pt];
+      const stable = p.pt !== "C";
+      const col = stable ? "#34d399" : "#fb7185";
+      // 高亮当前交点
+      svg.appendChild(el("circle", { cx: cur.x, cy: cur.y, r: 9, fill: col, stroke: "#fff", "stroke-width": 2.4 }));
+      drawLabel(svg, cur.x + (p.pt === "A" ? -95 : 18), cur.y + (p.pt === "B" ? -20 : 18), `${p.pt}点（${stable ? "稳定✓" : "不稳定✕"}）`, col, 13.5, "start");
+
+      // 在当前点下方 dy = 24px 处画扰动水平线对比左右位置
+      const testY = cur.y + 24;
+      svg.appendChild(el("line", { x1: 88, y1: testY, x2: 440, y2: testY, stroke: col, "stroke-width": 1.8, "stroke-dasharray": "5 4" }));
+      drawLabel(svg, 98, testY - 5, "假设扰动降速 Δn<0", col, 11, "start");
+
+      // 在 testY 处画电机点与负载点箭头
+      if (p.pt === "A") {
+        drawArrow(svg, 305, testY, 378, testY, "emerald", 3.4);
+        drawLabel(svg, 452, testY + 4, "Tem > TL1 → 回A!", "#34d399", 12.5, "start");
+      } else if (p.pt === "B") {
+        drawArrow(svg, 285, testY, 316, testY, "emerald", 3.4);
+        drawLabel(svg, 452, testY + 4, "Tem > TL2 → 回B!", "#34d399", 12.5, "start");
+      } else {
+        drawArrow(svg, 305, testY, 272, testY, "rose", 3.4);
+        drawLabel(svg, 452, testY + 4, "Tem < TL1 → 掉停!", "#fb7185", 12.5, "start");
+      }
+    }
+  },
+  {
+    id: 3,
+    shortTitle: "考场 6 分满分答题模板",
+    title: "第 3 幕 · 简答 2 满分 6 分模板（背这 6 行字直接默写！）",
+    hook: "曲线名占 3 分，三点稳定性 + 数学/物理判据占 3 分，一字不多、一分不丢！",
+    badges: [{ text: "考场模板", cls: "amber" }, { text: "已核实 · 旧卷简答 2（6分）", cls: "emerald" }],
+    stepsCount: 2,
+    stepLabels: ["1. 数学判据一行式", "2. 完整 6 分标准答案模板"],
+    stepsContent: [
+      {
+        label: "① 稳定运行的充要条件（写上它老师秒给满分！）",
+        body: `<div class="eq-block"><span class="frac"><span class="num">dT<sub>em</sub></span><span class="den">dn</span></span> &lt; <span class="frac"><span class="num">dT<sub>L</sub></span><span class="den">dn</span></span></div>
+        （翻译成人话：转速上升时，负载阻力增长得比电机出力快；转速下降时，电机出力比负载大。）`
+      },
+      {
+        label: "② 旧卷简答 2 完整 6 分答题模板（考场照抄）",
+        cls: "gold",
+        body: `<strong>(1) 各曲线名称（3 分）：</strong><br>
+        • T<sub>em</sub> 曲线：三相异步电动机的机械特性曲线；<br>
+        • T<sub>L1</sub> 直线：恒转矩负载机械特性曲线；<br>
+        • T<sub>L2</sub> 曲线：通风机（泵类）负载机械特性曲线。<br>
+        <strong>(2) A、B、C 稳定性分析（3 分）：</strong><br>
+        • <strong>A 点稳定：</strong>扰动降速（Δn&lt;0）时 T<sub>em</sub> &gt; T<sub>L1</sub>，电机加速回到 A 点（满足 <span class="frac"><span class="num">dT<sub>em</sub></span><span class="den">dn</span></span> &lt; <span class="frac"><span class="num">dT<sub>L1</sub></span><span class="den">dn</span></span>）；<br>
+        • <strong>B 点稳定：</strong>扰动降速（Δn&lt;0）时 T<sub>em</sub> &gt; T<sub>L2</sub>，电机加速回到 B 点（满足 <span class="frac"><span class="num">dT<sub>em</sub></span><span class="den">dn</span></span> &lt; <span class="frac"><span class="num">dT<sub>L2</sub></span><span class="den">dn</span></span>）；<br>
+        • <strong>C 点不稳定：</strong>扰动降速（Δn&lt;0）时 T<sub>em</sub> &lt; T<sub>L1</sub>，电机继续减速至停转（不满足稳定条件）。`
+      }
+    ],
+    quiz: {
+      q: "【检查题 3 · 终极验收】如果某工作点发生转速略微升高（Δn > 0）的扰动，要让系统自动退回原工作点（稳定），此时必须满足？",
+      options: [
+        "A. T_em < T_L（电机出力小于负载，于是减速退回原交点）",
+        "B. T_em > T_L（电机继续加速远离原交点）",
+        "C. T_em = T_L"
+      ],
+      ans: 0,
+      explain: "选 A！降速时要 Tem > TL 拉回来，升速时要 Tem < TL 压回来——一降一升都往回推，才是真稳定！"
+    },
+    narrate(t) {
+      return {
+        who: "右侧把 A、B、C 三点判决一次贴在原图上：绿勾 A、绿勾 B、红叉 C",
+        why: "合上网页前默念三遍“A 稳、B 也稳、C 不稳”，6 分直接揣进兜里！"
+      };
+    },
+    render(svg, t) {
+      svg.appendChild(el("rect", { x: 14, y: 12, width: 612, height: 376, rx: 10, fill: "#0e1729", stroke: "#2a3c5f" }));
+      const pts = drawBaseFig2(svg);
+      const specs = [
+        { k: "A", txt: "A 稳定 ✓", col: "#34d399", dx: -75, dy: 4 },
+        { k: "B", txt: "B 稳定 ✓（防踩坑!）", col: "#34d399", dx: 14, dy: -12 },
+        { k: "C", txt: "C 不稳定 ✕", col: "#fb7185", dx: 14, dy: 14 }
+      ];
+      specs.forEach(sp => {
+        const p = pts[sp.k];
+        svg.appendChild(el("circle", { cx: p.x, cy: p.y, r: 7.5, fill: sp.col, stroke: "#fff", "stroke-width": 2 }));
+        drawLabel(svg, p.x + sp.dx, p.y + sp.dy, sp.txt, sp.col, 13, "start");
+      });
+    }
+  }
+];
+
+const state = { sceneIdx: 0, playing: false, t: 0, secPerStep: 2.0, lastTs: 0, params: { pt: "B" }, answers: {}, showOrig: false };
+const els = {
+  dots: document.getElementById("scene-dots"), badge: document.getElementById("scene-badge"),
+  scorePill: document.getElementById("score-pill"), title: document.getElementById("scene-title"),
+  hook: document.getElementById("scene-hook"), stageBadges: document.getElementById("stage-badges"),
+  svgWrap: document.getElementById("svg-wrap"), origWrap: document.getElementById("orig-wrap"),
+  btnViewSvg: document.getElementById("btn-view-svg"), btnViewOrig: document.getElementById("btn-view-orig"),
+  svg: document.getElementById("stage-svg"), paramBar: document.getElementById("param-bar"),
+  who: document.getElementById("narration-who"), why: document.getElementById("narration-why"),
+  btnBack: document.getElementById("btn-step-back"), btnPlay: document.getElementById("btn-play"),
+  btnFwd: document.getElementById("btn-step-fwd"), speedSlider: document.getElementById("speed-slider"),
+  speedVal: document.getElementById("speed-val"), stepInd: document.getElementById("step-indicator"),
+  scrub: document.getElementById("scrub-slider"), timeInd: document.getElementById("time-indicator"),
+  rightPanel: document.getElementById("right-panel"), btnPrevScene: document.getElementById("btn-prev-scene"),
+  btnNextScene: document.getElementById("btn-next-scene")
+};
+function currentScene() { return SCENES[state.sceneIdx]; }
+function updateViewToggle() {
+  els.svgWrap.style.display = state.showOrig ? "none" : "block";
+  els.origWrap.className = "orig-wrap" + (state.showOrig ? " show" : "");
+  els.btnViewSvg.className = "btn" + (!state.showOrig ? " active-tab" : "");
+  els.btnViewOrig.className = "btn" + (state.showOrig ? " active-tab" : "");
+}
+els.btnViewSvg.onclick = () => { state.showOrig = false; updateViewToggle(); };
+els.btnViewOrig.onclick = () => { state.showOrig = true; state.playing = false; renderPlayBtn(); updateViewToggle(); };
+function updateScorePill() {
+  const ok = Object.values(state.answers).filter(a => a.correct).length;
+  const done = Object.keys(state.answers).length;
+  els.scorePill.textContent = `自测 ${ok}/3（已答 ${done}，≥2 过关）`;
+  els.scorePill.className = "pill " + (ok >= 2 ? "emerald" : "amber");
+}
+function renderDots() {
+  els.dots.innerHTML = "";
+  SCENES.forEach((sc, idx) => {
+    const b = document.createElement("button");
+    b.className = "dot-btn" + (idx === state.sceneIdx ? " active" : "") + (state.answers[sc.id]?.correct ? " done" : "");
+    b.textContent = sc.id; b.onclick = () => gotoScene(idx); els.dots.appendChild(b);
+  });
+}
+function renderParamBar() {
+  const sc = currentScene(); els.paramBar.innerHTML = ""; els.paramBar.style.display = "none";
+  if (!sc.params) return;
+  els.paramBar.style.display = "flex";
+  const lbl = document.createElement("label"); lbl.textContent = sc.params.label; els.paramBar.appendChild(lbl);
+  sc.params.options.forEach(opt => {
+    const b = document.createElement("button");
+    b.className = "btn" + (state.params[sc.params.key] === opt.v ? " active-tab" : "");
+    b.textContent = opt.t;
+    b.onclick = () => { state.params[sc.params.key] = opt.v; renderParamBar(); renderFrame(state.t); };
+    els.paramBar.appendChild(b);
+  });
+}
+function renderRightPanel() {
+  const sc = currentScene(); els.rightPanel.innerHTML = "";
+  sc.stepsContent.forEach(st => {
+    const box = document.createElement("div"); box.className = "step-box" + (st.cls ? " " + st.cls : "");
+    box.innerHTML = `<div class="step-label">${st.label}</div><div>${st.body}</div>`;
+    els.rightPanel.appendChild(box);
+  });
+  const qz = document.createElement("div"); qz.className = "quiz-box";
+  const saved = state.answers[sc.id];
+  qz.innerHTML = `<div class="quiz-title"><span>第 ${sc.id} 幕检查题</span>${saved ? `<span class="pill ${saved.correct ? "emerald" : "rose"}">${saved.correct ? "已答对" : "看解析"}</span>` : ""}</div><div class="quiz-q">${sc.quiz.q}</div><div class="quiz-opts"></div><div class="quiz-feedback ${saved ? "show " + (saved.correct ? "ok" : "no") : ""}">${saved ? (saved.correct ? "✓ 答对了！" : "✕ 再看看。") + sc.quiz.explain : ""}</div>`;
+  const optsEl = qz.querySelector(".quiz-opts");
+  sc.quiz.options.forEach((optTxt, idx) => {
+    const btn = document.createElement("button"); btn.className = "opt-btn";
+    if (saved) { if (idx === sc.quiz.ans) btn.classList.add("correct"); else if (idx === saved.selected && !saved.correct) btn.classList.add("wrong"); }
+    btn.textContent = optTxt;
+    btn.onclick = () => { state.answers[sc.id] = { selected: idx, correct: idx === sc.quiz.ans }; updateScorePill(); renderDots(); renderRightPanel(); };
+    optsEl.appendChild(btn);
+  });
+  els.rightPanel.appendChild(qz);
+}
+function renderFrame(t) {
+  const sc = currentScene(); const cT = Math.max(0, Math.min(1, t)); state.t = cT;
+  els.svg.innerHTML = ""; addArrowDefs(els.svg); sc.render(els.svg, cT, state.params);
+  const nar = sc.narrate(cT, state.params);
+  els.who.textContent = "现在谁在动：" + nar.who; els.why.textContent = "为什么：" + nar.why;
+  const curStep = Math.min(sc.stepsCount, Math.floor(cT * sc.stepsCount) + 1);
+  els.stepInd.textContent = `格 ${curStep}/${sc.stepsCount}`; els.scrub.value = Math.round(cT * 100); els.timeInd.textContent = `t = ${cT.toFixed(2)}`;
+}
+function renderPlayBtn() { els.btnPlay.textContent = state.playing ? "⏸ 暂停" : "▶ 播放"; }
+function gotoScene(idx) {
+  state.sceneIdx = Math.max(0, Math.min(SCENES.length - 1, idx)); state.playing = false; state.t = 0.1;
+  const sc = currentScene();
+  els.badge.textContent = `第 ${sc.id} 幕 / 共 3 幕`; els.title.textContent = sc.title; els.hook.textContent = sc.hook;
+  els.stageBadges.innerHTML = sc.badges.map(b => `<span class="pill ${b.cls}">${b.text}</span>`).join("");
+  els.btnPrevScene.disabled = state.sceneIdx === 0; els.btnNextScene.disabled = state.sceneIdx === SCENES.length - 1;
+  renderDots(); renderParamBar(); renderRightPanel(); renderPlayBtn(); renderFrame(state.t);
+}
+els.btnPlay.onclick = () => { state.showOrig = false; updateViewToggle(); state.playing = !state.playing; if (state.playing && state.t >= 0.99) state.t = 0; state.lastTs = performance.now(); renderPlayBtn(); };
+function stepMove(dir) {
+  state.playing = false; renderPlayBtn(); const sc = currentScene();
+  const nextIdx = Math.max(0, Math.min(sc.stepsCount - 1, Math.floor(state.t * sc.stepsCount + 1e-6) + dir));
+  if (sc.id === 2) { state.params.pt = ["A", "B", "C"][nextIdx]; renderParamBar(); }
+  renderFrame((nextIdx + 0.35) / sc.stepsCount);
+}
+els.btnBack.onclick = () => stepMove(-1); els.btnFwd.onclick = () => stepMove(1);
+els.scrub.oninput = () => { state.playing = false; renderPlayBtn(); renderFrame(Number(els.scrub.value) / 100); };
+els.speedSlider.oninput = () => { state.secPerStep = Number(els.speedSlider.value); els.speedVal.textContent = `${state.secPerStep.toFixed(1)} 秒/格`; };
+els.btnPrevScene.onclick = () => gotoScene(state.sceneIdx - 1); els.btnNextScene.onclick = () => gotoScene(state.sceneIdx + 1);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft") gotoScene(state.sceneIdx - 1); else if (e.key === "ArrowRight") gotoScene(state.sceneIdx + 1);
+  else if (e.key === " " && document.activeElement.tagName !== "BUTTON" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); els.btnPlay.click(); }
+});
+function tick(now) {
+  if (state.playing) {
+    const dt = (now - state.lastTs) / 1000; state.lastTs = now;
+    let nextT = state.t + dt / (currentScene().stepsCount * state.secPerStep);
+    if (nextT >= 1) { nextT = 1; state.playing = false; renderPlayBtn(); }
+    renderFrame(nextT);
+  } else { state.lastTs = now; }
+  requestAnimationFrame(tick);
+}
+updateScorePill(); gotoScene(0); requestAnimationFrame(tick);
+
+/* === 阅读顺序与焦点引导脚本（2026-12-17） === */
+(function initReadingFocus() {
+  const topActions = document.querySelector(".top-actions");
+  if (topActions && !document.querySelector(".home-link")) {
+    const a = document.createElement("a");
+    a.className = "home-link";
+    a.href = "START_HERE_从这里开始.html";
+    a.textContent = "🏠 总目录（第 8/11 份）";
+    topActions.prepend(a);
+  }
+  const headline = document.querySelector(".headline");
+  if (headline && !document.querySelector(".focus-bar")) {
+    const bar = document.createElement("div");
+    bar.className = "focus-bar";
+    bar.innerHTML = `
+      <div class="focus-steps">
+        <span style="color:#fff;font-weight:700;">👀 本幕怎么看（按 1→2→3）：</span>
+        <button class="f-btn active" data-f="1">STEP 1 · 先看右栏人话</button>
+        <button class="f-btn" data-f="2">STEP 2 · 玩左栏动画</button>
+        <button class="f-btn" data-f="3">STEP 3 · 遮正文做自测</button>
+        <button class="f-btn" data-f="all">全部平铺</button>
+      </div>
+      <div style="font-size:12px;color:#93a4bf;">点按钮自动高亮当前该看的区域</div>
+    `;
+    headline.insertAdjacentElement("afterend", bar);
+    const setFocus = (mode) => {
+      document.body.classList.remove("focus-1", "focus-2", "focus-3");
+      if (mode !== "all") document.body.classList.add("focus-" + mode);
+      bar.querySelectorAll(".f-btn").forEach(b => b.classList.toggle("active", b.dataset.f === mode));
+      if (mode === "2") document.querySelector("main.stage-grid > section:first-child")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (mode === "3") document.querySelector("#right-panel .quiz-box")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+    bar.querySelectorAll(".f-btn").forEach(b => b.onclick = () => setFocus(b.dataset.f));
+    setFocus("1");
+  }
+  // 给左栏动画区加 STEP 2 标签
+  const stageHead = document.querySelector("main.stage-grid > section:first-child .card-head");
+  if (stageHead && !stageHead.querySelector(".zone-tag.z2")) {
+    const tag = document.createElement("span");
+    tag.className = "zone-tag z2";
+    tag.textContent = "STEP 2 · 动手看动画（点播放或下一步）";
+    stageHead.prepend(tag);
+  }
+  // 监听右栏重绘，自动补上 STEP 1 与 STEP 3 焦点标签
+  const rp = document.getElementById("right-panel");
+  const tagRightPanel = () => {
+    if (!rp) return;
+    if (!rp.querySelector(".zone-tag.z1")) {
+      const t1 = document.createElement("div");
+      t1.className = "zone-tag z1";
+      t1.textContent = "STEP 1 · 先从这里读（人话 + 拆公式）";
+      rp.prepend(t1);
+    }
+    const qz = rp.querySelector(".quiz-box");
+    if (qz && !qz.querySelector(".zone-tag.z3")) {
+      const t3 = document.createElement("div");
+      t3.className = "zone-tag z3";
+      t3.textContent = "STEP 3 · 闭卷做这题检验";
+      qz.prepend(t3);
+    }
+  };
+  if (rp) {
+    tagRightPanel();
+    new MutationObserver(tagRightPanel).observe(rp, { childList: true });
+  }
+  // 底部栏加“下一份讲义”入口
+  const bottombar = document.querySelector(".bottombar");
+  if (bottombar && !bottombar.querySelector(".next-lec-link")) {
+    const wrap = document.createElement("div");
+    wrap.style.display = "flex";
+    wrap.style.gap = "8px";
+    wrap.style.alignItems = "center";
+    const nextSceneBtn = document.getElementById("btn-next-scene");
+    if (nextSceneBtn) {
+      nextSceneBtn.parentNode.insertBefore(wrap, nextSceneBtn);
+      wrap.appendChild(nextSceneBtn);
+      wrap.insertAdjacentHTML("beforeend", `<a class="next-lec-link" href="05_电机控制小包_单闭环双闭环与FOC_20261216.html">下一份（第 9/11 份：05 电机控制）→</a>`);
+    }
+  }
+})();
+
+</script>
+</body>
+</html>

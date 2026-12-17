@@ -1,0 +1,1 @@
+{"image_info":[{"url":"https://matrix-internal-cn.oss-cn-shanghai.aliyuncs.com/user_file_upload_tmp/2026-12-17/3c5c5115-b0f0-4366-b329-0bfe3f84da07.jpg","mime_type":"image/jpeg","prompt":"请只关注试卷第四大题简答第2小题（6分）和图2。1）给出简答2整题区域和图2图形的归一化坐标[x_min,y_min,x_max,y_max]（0到1，原点左上）；2）逐字转录简答2题目；3）详细描述图2：横轴纵轴名称、共有几条曲线、各曲线大概形状和标注、几条负载线及标注、A/B/C三点相对位置；4）指出照片中是否看得清曲线方程或图例。不要回答稳定性，只描述图像事实。"}]}

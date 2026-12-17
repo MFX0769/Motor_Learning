@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+<title>09 交流绕组、旋转磁动势与坐标变换入门 · 4 幕交互讲义</title>
+<style>
+  :root { --bg: #0b101b; --panel: #111a2b; --panel2: #162238; --panel3: #1d2b45; --border: #2a3c5f; --text: #e6edf7; --muted: #93a4bf; --cyan: #38bdf8; --amber: #fbbf24; --emerald: #34d399; --rose: #fb7185; --violet: #a78bfa; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; line-height: 1.58; min-height: 100vh; }
+  .app { display: flex; flex-direction: column; min-height: 100vh; max-width: 1440px; margin: 0 auto; padding: 10px 14px 14px; gap: 10px; }
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px; }
+  .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .brand-title { font-size: 16px; font-weight: 700; color: #fff; }
+  .pill { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel2); color: var(--cyan); white-space: nowrap; }
+  .pill.amber { color: var(--amber); border-color: rgba(251,191,36,0.35); background: rgba(251,191,36,0.08); }
+  .pill.emerald { color: var(--emerald); border-color: rgba(52,211,153,0.35); background: rgba(52,211,153,0.08); }
+  .pill.rose { color: var(--rose); border-color: rgba(251,113,133,0.35); background: rgba(251,113,133,0.08); }
+  .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .scene-dots { display: flex; align-items: center; gap: 5px; }
+  .dot-btn { width: 30px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: var(--panel2); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; }
+  .dot-btn.active { background: var(--violet); color: #0b061a; border-color: var(--violet); }
+  .dot-btn.done { border-color: var(--emerald); color: var(--emerald); }
+  .btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn:hover { border-color: var(--violet); color: #fff; }
+  .btn.primary { background: var(--violet); color: #0b061a; border-color: var(--violet); }
+  .btn.active-tab { background: rgba(167,139,250,0.2); border-color: var(--violet); color: var(--violet); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .home-link { text-decoration: none; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 8px; border: 1px solid #38bdf8; background: rgba(56,189,248,0.12); color: #38bdf8; font-size: 12.5px; font-weight: 700; }
+  .home-link:hover { background: #38bdf8; color: #06101c; }
+  .next-lec-link { text-decoration: none; padding: 6px 12px; border-radius: 8px; background: #34d399; color: #051610; font-size: 13px; font-weight: 700; }
+  .headline { background: linear-gradient(90deg, rgba(167,139,250,0.14), rgba(17,26,43,0.92)); border: 1px solid var(--border); border-left: 4px solid var(--violet); border-radius: 10px; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .headline h1 { margin: 0; font-size: 19px; color: #fff; }
+  .hook { font-size: 13.5px; color: var(--amber); font-weight: 500; }
+  .focus-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #0f1b2e; border: 1px solid #334e7a; border-radius: 10px; padding: 8px 12px; font-size: 13px; }
+  .focus-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .f-btn { padding: 5px 11px; border-radius: 999px; border: 1px solid #334e7a; background: #162238; color: #93a4bf; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .f-btn.active { background: #38bdf8; color: #06101c; border-color: #38bdf8; }
+  .zone-tag { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 6px; width: fit-content; }
+  .zone-tag.z1 { background: rgba(56,189,248,0.18); color: #38bdf8; border: 1px solid rgba(56,189,248,0.45); }
+  .zone-tag.z2 { background: rgba(251,191,36,0.16); color: #fbbf24; border: 1px solid rgba(251,191,36,0.45); }
+  .zone-tag.z3 { background: rgba(52,211,153,0.16); color: #34d399; border: 1px solid rgba(52,211,153,0.45); }
+  body.focus-1 #right-panel { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56,189,248,0.28); }
+  body.focus-1 main.stage-grid > section:first-child { opacity: 0.72; }
+  body.focus-1 main.stage-grid > section:first-child:hover { opacity: 1; }
+  body.focus-2 main.stage-grid > section:first-child { border-color: #fbbf24; box-shadow: 0 0 0 2px rgba(251,191,36,0.32); }
+  body.focus-2 #right-panel { opacity: 0.72; }
+  body.focus-2 #right-panel:hover { opacity: 1; }
+  body.focus-3 #right-panel .quiz-box { border-color: #34d399; box-shadow: 0 0 0 2px rgba(52,211,153,0.4); }
+  body.focus-3 #right-panel .step-box { opacity: 0.35; filter: blur(0.4px); }
+  body.focus-3 #right-panel .step-box:hover { opacity: 0.95; filter: none; }
+  .stage-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; flex: 1; align-items: start; }
+  @media (max-width: 980px) { .stage-grid { display: flex; flex-direction: column; } #right-panel { order: -1; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .svg-wrap { background: #080d17; border: 1px solid var(--border); border-radius: 10px; padding: 6px; overflow: hidden; }
+  .svg-wrap svg { width: 100%; height: auto; display: block; user-select: none; }
+  .narration { background: rgba(167,139,250,0.09); border: 1px solid rgba(167,139,250,0.35); border-radius: 9px; padding: 9px 12px; font-size: 13.5px; display: flex; flex-direction: column; gap: 4px; }
+  .narration .who { color: var(--violet); font-weight: 700; }
+  .anim-controls { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
+  .anim-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
+  .anim-btns { display: flex; gap: 6px; align-items: center; }
+  .scrub-wrap { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 180px; font-size: 12px; color: var(--muted); }
+  .scrub-wrap input[type="range"] { flex: 1; accent-color: var(--violet); cursor: pointer; }
+  .speed-wrap { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .speed-wrap input[type="range"] { width: 95px; accent-color: var(--emerald); cursor: pointer; }
+  .step-box { background: var(--panel2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; font-size: 13.5px; }
+  .step-label { font-size: 12px; font-weight: 700; color: var(--violet); margin-bottom: 3px; }
+  .step-box.gold { border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.07); }
+  .step-box.gold .step-label { color: var(--amber); }
+  .eq-block { background: #0a1220; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin: 6px 0 3px; text-align: center; font-size: 15px; color: #fff; overflow-x: auto; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.9em; line-height: 1.15; }
+  .frac .num { border-bottom: 1.5px solid #e6edf7; padding: 0 4px 2px; }
+  .frac .den { padding: 2px 4px 0; }
+  .sym { color: var(--amber); font-weight: 600; }
+  .sym-note { font-size: 12px; color: var(--muted); display: block; margin-top: 4px; }
+  .quiz-box { background: #0e192d; border: 1.5px solid rgba(52,211,153,0.4); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .quiz-title { font-size: 13px; font-weight: 700; color: var(--emerald); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .quiz-q { font-size: 13.5px; color: #fff; font-weight: 500; }
+  .quiz-opts { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .opt-btn { text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 13px; cursor: pointer; }
+  .opt-btn:hover { border-color: var(--cyan); }
+  .opt-btn.correct { border-color: var(--emerald); background: rgba(52,211,153,0.16); color: #fff; }
+  .opt-btn.wrong { border-color: var(--rose); background: rgba(251,113,133,0.16); color: #fff; }
+  .quiz-feedback { font-size: 12.5px; padding: 7px 9px; border-radius: 7px; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.35); color: #bbf7d0; }
+  .quiz-feedback.no { background: rgba(251,113,133,0.12); border: 1px solid rgba(251,113,133,0.35); color: #fecdd3; }
+  .bottombar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px; }
+  .kbd-hint { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body class="focus-1">
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">09 · 交流绕组、旋转磁动势与坐标变换入门</span>
+      <span class="pill">骨架：因果链</span>
+      <span class="pill amber" id="scene-badge">第 1 幕 / 共 4 幕</span>
+    </div>
+    <div class="top-actions">
+      <a class="home-link" href="START_HERE_从这里开始.html">🏠 总目录（第 10/11 份）</a>
+      <div class="scene-dots" id="scene-dots"></div>
+      <span class="pill emerald" id="score-pill">自测 0/4（≥3 过关）</span>
+    </div>
+  </header>
+
+  <section class="headline">
+    <h1 id="scene-title">加载中…</h1>
+    <div class="hook" id="scene-hook"></div>
+  </section>
+
+  <div class="focus-bar">
+    <div class="focus-steps">
+      <span style="color:#fff;font-weight:700;">👀 本幕怎么看（按 1→2→3）：</span>
+      <button class="f-btn active" data-f="1">STEP 1 · 先看右栏人话</button>
+      <button class="f-btn" data-f="2">STEP 2 · 玩左栏动画</button>
+      <button class="f-btn" data-f="3">STEP 3 · 遮正文做自测</button>
+      <button class="f-btn" data-f="all">全部平铺</button>
+    </div>
+    <div style="font-size:12px;color:#93a4bf;">直击交流电机理论章测 18 题</div>
+  </div>
+
+  <main class="stage-grid">
+    <section class="card">
+      <div class="card-head">
+        <span class="zone-tag z2">STEP 2 · 动手看动画</span>
+        <div class="badge-row" id="stage-badges"></div>
+      </div>
+      <div class="svg-wrap"><svg id="stage-svg" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div class="narration">
+        <div class="who" id="narration-who">现在谁在动：—</div>
+        <div class="why" id="narration-why">为什么：—</div>
+      </div>
+      <div class="anim-controls">
+        <div class="anim-row">
+          <div class="anim-btns">
+            <button class="btn" id="btn-step-back">⏮ 上一步</button>
+            <button class="btn primary" id="btn-play">▶ 播放</button>
+            <button class="btn" id="btn-step-fwd">⏭ 下一步</button>
+          </div>
+          <div class="speed-wrap">
+            <span>速度</span>
+            <input type="range" id="speed-slider" min="1.5" max="4.0" step="0.5" value="2.0">
+            <span id="speed-val">2.0 秒/格</span>
+          </div>
+        </div>
+        <div class="anim-row">
+          <div class="scrub-wrap">
+            <span id="step-indicator">格 1/3</span>
+            <input type="range" id="scrub-slider" min="0" max="100" step="1" value="0">
+            <span id="time-indicator">t = 0.00</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="card" id="right-panel"></section>
+  </main>
+
+  <footer class="bottombar">
+    <button class="btn" id="btn-prev-scene">← 上一幕</button>
+    <span class="kbd-hint">快捷键：← / → 切幕，空格 播放/暂停 ｜ 对应交流理论章测 18 题</span>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn primary" id="btn-next-scene">下一幕 →</button>
+      <a class="next-lec-link" href="10_感应起动与调速_20261217.html">下一份（第 11/11 份：10 感应起动调速）→</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+function el(tag, attrs = {}, text = "") {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text) n.textContent = text;
+  return n;
+}
+function deg2rad(d) { return d * Math.PI / 180; }
+function addArrowDefs(svg) {
+  const defs = el("defs");
+  const cols = { cyan: "#38bdf8", amber: "#fbbf24", emerald: "#34d399", rose: "#fb7185", violet: "#a78bfa", muted: "#93a4bf", white: "#fff" };
+  for (const [k, c] of Object.entries(cols)) {
+    const m = el("marker", { id: "arr-" + k, viewBox: "0 0 10 10", refX: "8", refY: "5", markerWidth: "6", markerHeight: "6", orient: "auto-start-reverse" });
+    m.appendChild(el("path", { d: "M 0 1.5 L 9 5 L 0 8.5 z", fill: c }));
+    defs.appendChild(m);
+  }
+  svg.appendChild(defs);
+}
+function drawArrow(svg, x1, y1, x2, y2, c, w = 2.6, dashed = false) {
+  const map = { cyan: "#38bdf8", amber: "#fbbf24", emerald: "#34d399", rose: "#fb7185", violet: "#a78bfa", muted: "#93a4bf", white: "#fff" };
+  const a = { x1, y1, x2, y2, stroke: map[c] || c, "stroke-width": w, "stroke-linecap": "round", "marker-end": `url(#arr-${c})` };
+  if (dashed) a["stroke-dasharray"] = "5 4";
+  svg.appendChild(el("line", a));
+}
+function drawLabel(svg, x, y, txt, color = "#e6edf7", size = 13, anchor = "middle", weight = "600") {
+  return svg.appendChild(el("text", { x, y, fill: color, "font-size": size, "text-anchor": anchor, "font-weight": weight, "font-family": "sans-serif" }, txt));
+}
+
+const SCENES = [
+  {
+    id: 1,
+    title: "第 1 幕 · 交流绕组四大参数：30 秒算透章测 17 题！",
+    hook: "36 个定子槽、4 个磁极（2 对极）、3 相怎么分？就像切披萨，3 道小学除法就搞定！",
+    badges: [{ text: "设计 SVG", cls: "" }, { text: "已核实 · 03_交流电机理论/1 p4, p5", cls: "emerald" }, { text: "已核实 · 交流章测第 1, 7, 17 题", cls: "emerald" }],
+    stepsCount: 3,
+    stepLabels: ["1. 极距 τ（每个磁极占几槽）", "2. 槽距角 α（相邻槽差几度电角）", "3. 每极每相槽数 q（每相分几槽）"],
+    stepsContent: [
+      {
+        label: "① 一句人话分披萨（背死这 3 个除法！）",
+        body: `定子内圆切了 <span class="sym">Z</span> 个槽（比如 36 槽），装 <span class="sym">2p</span> 个磁极（4 极即 p = 2 对极），<span class="sym">m = 3</span> 相：<br>
+        <div class="eq-block">极距 τ = <span class="frac"><span class="num">Z</span><span class="den">2p</span></span> &nbsp;|&nbsp; 槽距角 α = <span class="frac"><span class="num">p · 360°</span><span class="den">Z</span></span> &nbsp;|&nbsp; 每极每相槽数 q = <span class="frac"><span class="num">Z</span><span class="den">2p · m</span></span></div>
+        <span class="sym-note">电角度铁律（章测第 1 题）：1 对磁极（1 个 N + 1 个 S）永远对应 <strong>360° 电角度</strong>，故全圆电角度 = p × 360°！</span>`
+      },
+      {
+        label: "② 章测第 17 题（12 分）直接秒杀",
+        cls: "gold",
+        body: `已知 Z = 36 槽，2p = 4 极（p = 2），m = 3 相：<br>
+        • τ = <span class="frac"><span class="num">36</span><span class="den">4</span></span> = <strong>9 槽</strong>（每个磁极管 9 个槽）；<br>
+        • α = <span class="frac"><span class="num">2 × 360°</span><span class="den">36</span></span> = <strong>20° 电角度</strong>；<br>
+        • q = <span class="frac"><span class="num">36</span><span class="den">4 × 3</span></span> = <strong>3 槽</strong>（每个磁极下，A/B/C 每相各占连续 3 槽，形成 60° 相带）。`
+      }
+    ],
+    quiz: {
+      q: "【检查题 1 · 交流章测第 1 题】在交流电机中，一对磁极（1 个 N 极 + 1 个 S 极）所对应的空间电角度恒为多少度？",
+      options: ["A. 180°", "B. 360°（不管几极电机，一对极永远是 360° 电角度）", "C. 90°"],
+      ans: 1,
+      explain: "选 B！记住“电角度 = p × 机械角度”，一对磁极（1 个周期 N-S）对应 360° 电角度（已核实：交流章测第 1 题）。"
+    },
+    narrate(t) {
+      return {
+        who: "36 槽 4 极定子切分演示：每 9 槽为一个极距 τ，其中 A(蓝)、B(黄)、C(红) 各占连续 3 槽（60° 相带）",
+        why: "绕组按 60° 相带对称排布，才能让三相感应电动势幅值相等、互差 120°！"
+      };
+    },
+    render(svg, t) {
+      svg.appendChild(el("rect", { x: 16, y: 14, width: 608, height: 372, rx: 10, fill: "#0e1729", stroke: "#2a3c5f" }));
+      drawLabel(svg, 320, 40, "36 槽 4 极 (p=2) 定子槽分相示意：τ=9, α=20°, q=3", "#fff", 14);
+      const cx = 215, cy = 212, R = 128;
+      svg.appendChild(el("circle", { cx, cy, r: R, fill: "#0a111f", stroke: "#2a3c5f", "stroke-width": 2 }));
+      const cols = ["#38bdf8", "#fbbf24", "#fb7185"];
+      for (let i = 0; i < 36; i++) {
+        const ang = deg2rad(i * 10 - 90);
+        const phase = Math.floor((i % 9) / 3);
+        const x = cx + Math.cos(ang) * R, y = cy + Math.sin(ang) * R;
+        svg.appendChild(el("circle", { cx: x, cy: y, r: 5.5, fill: cols[phase] }));
+      }
+      drawLabel(svg, cx, cy - 6, "Z = 36 槽", "#fff", 14);
+      drawLabel(svg, cx, cy + 16, "2p = 4 极 (60°相带)", "#93a4bf", 12);
+      // 右侧结果板
+      svg.appendChild(el("rect", { x: 385, y: 86, width: 220, height: 240, rx: 10, fill: "#111a2b", stroke: "#2a3c5f" }));
+      drawLabel(svg, 495, 114, "章测第 17 题速算", "#fbbf24", 13.5);
+      [["极距 τ = Z ÷ 2p", "9 槽", "#38bdf8"], ["槽距角 α = p·360° ÷ Z", "20°", "#34d399"], ["每极每相槽数 q", "3 槽", "#fb7185"], ["相带宽度 q·α", "60°", "#a78bfa"]].forEach((r, i) => {
+        drawLabel(svg, 402, 148 + i * 44, r[0], "#93a4bf", 11.5, "start");
+        drawLabel(svg, 402, 166 + i * 44, "⇒ " + r[1], r[2], 13.5, "start");
+      });
+    }
+  },
+  {
+    id: 2,
+    title: "第 2 幕 · 为什么绕组故意做成“短距 + 分布”？—— 绕组因数 kw1",
+    hook: "稍微牺牲 4% 的基波电动势（0 < ky1 ≤ 1），就能把讨厌的 5 次/7 次谐波砍掉大半，还省铜线！",
+    badges: [{ text: "设计 SVG", cls: "" }, { text: "已核实 · 03_交流电机理论/2 p5–p7", cls: "emerald" }, { text: "已核实 · 交流章测第 2, 13 题", cls: "emerald" }],
+    stepsCount: 3,
+    stepLabels: ["1. 短距系数 ky1（线圈跨距 y1 < τ）", "2. 分布系数 kq1（分散嵌在 q 个槽里）", "3. 绕组因数 kw1 = ky1 · kq1"],
+    stepsContent: [
+      {
+        label: "① 为什么要把线圈做窄（短距）、还要分散塞进几个槽（分布）？",
+        body: `如果把所有导线全塞进 1 个槽、跨距刚好等于 1 个极距 τ，虽然基波电压最大，但波形方方正正像砖块（<strong>高次谐波贼多</strong>，转矩脉动发热大）。<br>
+        把线圈跨距缩窄一点（y₁ &lt; τ，叫<strong>短距</strong>），再把线圈拆开塞进相邻 q 个槽（叫<strong>分布</strong>），电动势只打了个 0.92~0.96 的小折，却把高次谐波几乎削平、波形变得极像标准正弦波！`
+      },
+      {
+        label: "② 章测第 13 题（12 分）必背三公式",
+        cls: "gold",
+        body: `<div class="eq-block">k<sub>y1</sub> = sin(<span class="frac"><span class="num">y₁</span><span class="den">τ</span></span> · 90°) &nbsp;|&nbsp; k<sub>q1</sub> = <span class="frac"><span class="num">sin(<span class="frac"><span class="num">qα</span><span class="den">2</span></span>)</span><span class="den">q · sin(<span class="frac"><span class="num">α</span><span class="den">2</span></span>)</span></span> &nbsp;|&nbsp; k<sub>w1</sub> = k<sub>y1</sub> · k<sub>q1</sub></div>
+        <span class="sym-note">考场防坑（章测第 2 题）：短距系数永远满足 <strong>0 &lt; k<sub>y1</sub> ≤ 1</strong>（因为正弦值不可能大于 1；整距时 y₁=τ ⇒ k<sub>y1</sub>=1）。</span>`
+      }
+    ],
+    quiz: {
+      q: "【检查题 2 · 交流章测第 2 题】交流绕组基波短距系数 k_y1 的取值范围一定满足？",
+      options: ["A. k_y1 > 1", "B. 0 < k_y1 ≤ 1（整距时为 1，短距时略小于 1）", "C. k_y1 恒等于 0"],
+      ans: 1,
+      explain: "选 B！短距是用极小的基波折扣（略小于 1）换取削弱高次谐波和节省端部铜线（已核实：03_交流电机理论/2 p5、交流章测第 2 题）。"
+    },
+    narrate(t) {
+      const s = Math.min(2, Math.floor(t * 3));
+      const m = [
+        ["整距集中绕组：3 根电压箭头排成一条直线（长度最大，但谐波多）", "此时 ky1 = 1, kq1 = 1。"],
+        ["分布绕组：3 根箭头各错开一个槽距角 α，首尾折线相加，合长度略短一点点（kq1 < 1）", "但 5 次、7 次谐波矢量折成了大弯甚至抵消！"],
+        ["再叠加短距（y1 < τ）：合成绕组因数 kw1 = ky1 · kq1 ≈ 0.93，换来丝滑正弦波！", "这笔“舍 7% 换正弦”的买卖太划算了！"]
+      ];
+      return { who: m[s][0], why: m[s][1] };
+    },
+    render(svg, t) {
+      const s = Math.min(2, Math.floor(t * 3));
+      svg.appendChild(el("rect", { x: 16, y: 14, width: 608, height: 372, rx: 10, fill: "#0e1729", stroke: "#2a3c5f" }));
+      drawLabel(svg, 320, 42, "分布与短距原理：折线矢量相加（略微打折，换来削谐波！）", "#fff", 14);
+      // 左：集中直线相加
+      drawLabel(svg, 155, 95, "集中绕组（3槽合1）", "#93a4bf", 13);
+      drawArrow(svg, 65, 220, 130, 220, "cyan", 3);
+      drawArrow(svg, 130, 220, 195, 220, "cyan", 3);
+      drawArrow(svg, 195, 220, 260, 220, "cyan", 3);
+      drawLabel(svg, 162, 248, "总长 = 3E（但方波谐波大）", "#93a4bf", 12);
+      // 右：分布折线相加
+      drawLabel(svg, 465, 95, "分布绕组（各差 α=20°）", "#34d399", 13);
+      drawArrow(svg, 345, 235, 408, 215, "amber", 3);
+      drawArrow(svg, 408, 215, 473, 215, "amber", 3);
+      drawArrow(svg, 473, 215, 536, 235, "amber", 3);
+      drawArrow(svg, 345, 235, 536, 235, "emerald", 3.2, true);
+      drawLabel(svg, 442, 262, "合成向量略短一点点 (kq1 ≈ 0.96)", "#34d399", 12);
+      drawLabel(svg, 320, 336, s >= 2 ? "★ 绕组因数 kw1 = ky1 · kq1 （记死：永远 0 < kw1 ≤ 1）" : "点下一步看短距 + 分布合并效果", "#fbbf24", 13.5);
+    }
+  },
+  {
+    id: 3,
+    title: "第 3 幕 · 单相脉振磁动势怎么拆？三相怎么合出圆磁场？",
+    hook: "单相原地拍打 = 一左一右两个半幅箭头反向转！三相对称一加，反向的全抵消，只剩正向大圆！",
+    badges: [{ text: "设计 SVG", cls: "" }, { text: "已核实 · 03_交流电机理论/3 p9, 4 p4", cls: "emerald" }, { text: "已核实 · 交流章测第 8, 14 题", cls: "emerald" }],
+    stepsCount: 3,
+    stepLabels: ["1. 单相脉振 = 正转半幅 + 反转半幅", "2. 三相对称叠加：3 个反转波互差 120° 归零", "3. 3 个正转波同向叠成 1.5 倍圆形旋转磁场"],
+    stepsContent: [
+      {
+        label: "① 章测第 14 题（12 分）必背拆解结论",
+        cls: "gold",
+        body: `1. <strong>单相脉振磁动势：</strong>原地忽大忽小、不旋转；在数学上可精确分解为<strong>两个幅值相等（各为原幅值一半）、转速相同（n₁）、转向相反</strong>的圆形旋转磁动势！<br>
+        2. <strong>三相对称合成：</strong>把 A、B、C 三相的 6 个旋转波加在一起 ⇒ 3 个反转波互差 120° <strong>完全抵消成 0</strong>；3 个正转波完全同向叠加，合成一个<strong>幅值恒定（= 单相幅值的 1.5 倍）、同步转速 n₁、转向由相序决定</strong>的圆形旋转磁动势！`
+      }
+    ],
+    quiz: {
+      q: "【检查题 3 · 交流章测第 14 题】单相交流绕组通入正弦电流产生的脉振磁动势，可以分解为？",
+      options: [
+        "A. 两个幅值各为一半、同速反向旋转的圆形旋转磁动势",
+        "B. 一个单向匀速旋转的圆形磁动势",
+        "C. 静止不动的直流磁动势"
+      ],
+      ans: 0,
+      explain: "选 A！正反两股同速旋转波水平分量抵消、竖直分量相加，刚好合成原地上下拍打的脉振波（已核实：交流章测第 14 题）。"
+    },
+    narrate(t) {
+      const ang = Math.round(t * 360);
+      return {
+        who: `当前电角 ${ang}°：绿箭头（正转半幅）与红箭头（反转半幅）对称反向转，合成的黄色箭头只在竖直线上原地伸缩！`,
+        why: `这就叫“单相脉振 = 两个同速反向半幅旋转波”！把三相叠加后，红箭头全抵消、绿箭头合体成大圆磁场！`
+      };
+    },
+    render(svg, t) {
+      svg.appendChild(el("rect", { x: 16, y: 14, width: 608, height: 372, rx: 10, fill: "#0e1729", stroke: "#2a3c5f" }));
+      drawLabel(svg, 320, 40, "单相脉振分解演示：正转(绿) + 反转(红) = 原地脉振(黄)", "#fff", 14);
+      const cx = 320, cy = 212, R = 75;
+      svg.appendChild(el("circle", { cx, cy, r: R, fill: "#0a111f", stroke: "#2a3c5f", "stroke-dasharray": "4 4" }));
+      svg.appendChild(el("line", { x1: cx, y1: cy - 155, x2: cx, y2: cy + 155, stroke: "rgba(251,191,36,0.25)", "stroke-width": 2 }));
+
+      const rad = deg2rad(t * 360);
+      // 正转 (逆时针) 与 反转 (顺时针)
+      const fx = Math.sin(rad) * R, fy = -Math.cos(rad) * R;
+      const bx = -Math.sin(rad) * R, by = -Math.cos(rad) * R;
+      drawArrow(svg, cx, cy, cx + fx, cy + fy, "emerald", 3);
+      drawLabel(svg, cx + fx + 12, cy + fy, "正转 1/2", "#34d399", 12, "start");
+      drawArrow(svg, cx, cy, cx + bx, cy + by, "rose", 3);
+      drawLabel(svg, cx + bx - 12, cy + by, "反转 1/2", "#fb7185", 12, "end");
+      // 合成竖直脉振波 (2 * fy)
+      drawArrow(svg, cx, cy, cx, cy + 2 * fy, "amber", 4);
+      drawLabel(svg, cx + 16, cy + 2 * fy, "合成脉振波", "#fbbf24", 13, "start");
+    }
+  },
+  {
+    id: 4,
+    title: "第 4 幕 · Clarke 变换 vs Park 变换：一句话分清谁要转子角度 θ！",
+    hook: "Clarke 是“3相静止变2相静止”（不看转子角度）；Park 是“静止坐上转子木马”（必须测实时角度 θ）！",
+    badges: [{ text: "设计 SVG", cls: "" }, { text: "已核实 · 03_交流电机理论/6 p4, p8, p14", cls: "emerald" }, { text: "已核实 · 交流章测第 3, 9, 15 题", cls: "emerald" }],
+    stepsCount: 3,
+    stepLabels: ["1. 三相静止 ABC", "2. Clarke：变两相静止 αβ (无需 θ)", "3. Park：变两相旋转 dq (必须实时 θ)"],
+    stepsContent: [
+      {
+        label: "① 章测第 3、9、15 题满分核心区别",
+        cls: "gold",
+        body: `• <strong>Clarke 变换（3s → 2s）：</strong>把三相静止 ABC 变成两相正交静止 αβ（课件写 DQ）。因为两套坐标系都在定子上不动，<strong>不需要转子位置角 θ</strong>！<br>
+        • <strong>Park 变换（2s → 2r）：</strong>把静止 αβ 旋转到跟着转子跑的 dq 坐标系，让交流变直流！<strong>必须实时知道转子位置角 θ（编码器测）</strong>！<br>
+        • <strong>功率不变约束：</strong>变换前系数取 √<span class="frac"><span class="num">2</span><span class="den">3</span></span>，使变换矩阵为<strong>正交矩阵</strong>（逆矩阵 = 转置矩阵）。`
+      }
+    ],
+    quiz: {
+      q: "【检查题 4 · 交流章测第 3 & 9 题】Clarke 变换完成的是哪两个坐标系之间的转换？它需要实时转子位置角 θ 吗？",
+      options: [
+        "A. 三相静止 ABC → 两相静止 αβ；不需要转子位置角 θ",
+        "B. 两相静止 αβ → 两相旋转 dq；需要转子位置角 θ",
+        "C. 三相静止 ABC → 直流电枢；不需要系数"
+      ],
+      ans: 0,
+      explain: "选 A！Clarke 只做静止降维（3→2，无需 θ），Park 才做坐上转子的旋转变换（必须实时测 θ）（已核实：03_交流电机理论/6 p4, p8, p14）。"
+    },
+    narrate(t) {
+      const s = Math.min(2, Math.floor(t * 3));
+      const m = [
+        ["左边：三相静止 ABC（三根 120° 线圈，三个交变正弦波）", "变量多、还互相耦合。"],
+        ["中间 Clarke 变换：降维成两相垂直静止 αβ（系数 √(2/3)，不需要转子角 θ）", "还是交流波，但三根减成了互相垂直的两根！"],
+        ["右边 Park 变换：输入编码器实时角度 θ，坐上转子变成直流 id、iq！", "至此交流电机彻底和直流电机一样好控制！"]
+      ];
+      return { who: m[s][0], why: m[s][1] };
+    },
+    render(svg, t) {
+      const s = Math.min(2, Math.floor(t * 3));
+      svg.appendChild(el("rect", { x: 16, y: 14, width: 608, height: 372, rx: 10, fill: "#0e1729", stroke: "#2a3c5f" }));
+      drawLabel(svg, 320, 44, "交流电机坐标变换两级跳：ABC → αβ → dq", "#fff", 15);
+      const box = (x, y, w, h, t1, t2, col, on) => {
+        svg.appendChild(el("rect", { x, y, width: w, height: h, rx: 10, fill: on ? "#1b2c4a" : "#111a2b", stroke: col, "stroke-width": on ? 3 : 1.8 }));
+        drawLabel(svg, x + w/2, y + h/2 - 8, t1, "#fff", 14);
+        drawLabel(svg, x + w/2, y + h/2 + 16, t2, col, 12);
+      };
+      box(32, 145, 140, 100, "三相静止 ABC", "3 个交流正弦波", "#38bdf8", s === 0);
+      drawArrow(svg, 172, 195, 240, 195, "cyan", 2.8);
+      drawLabel(svg, 206, 176, "Clarke", "#38bdf8", 12.5);
+      drawLabel(svg, 206, 218, "无需 θ", "#34d399", 11.5);
+
+      box(242, 145, 146, 100, "两相静止 αβ", "2 个正交交流波", "#a78bfa", s === 1);
+      drawArrow(svg, 388, 195, 456, 195, "amber", 2.8);
+      drawLabel(svg, 422, 176, "Park", "#fbbf24", 12.5);
+      drawLabel(svg, 422, 218, "必须 θ!", "#fb7185", 11.5);
+
+      box(458, 145, 148, 100, "两相旋转 dq", "id(磁) / iq(矩) 直流!", "#34d399", s === 2);
+      drawLabel(svg, 320, 315, "功率不变变换系数：√(2/3)，矩阵正交（转置即逆）", "#fbbf24", 13);
+    }
+  }
+];
+
+const state = { sceneIdx: 0, playing: false, t: 0, secPerStep: 2.0, lastTs: 0, answers: {} };
+const els = {
+  dots: document.getElementById("scene-dots"), badge: document.getElementById("scene-badge"),
+  scorePill: document.getElementById("score-pill"), title: document.getElementById("scene-title"),
+  hook: document.getElementById("scene-hook"), stageBadges: document.getElementById("stage-badges"),
+  svg: document.getElementById("stage-svg"), who: document.getElementById("narration-who"),
+  why: document.getElementById("narration-why"), btnBack: document.getElementById("btn-step-back"),
+  btnPlay: document.getElementById("btn-play"), btnFwd: document.getElementById("btn-step-fwd"),
+  speedSlider: document.getElementById("speed-slider"), speedVal: document.getElementById("speed-val"),
+  stepInd: document.getElementById("step-indicator"), scrub: document.getElementById("scrub-slider"),
+  timeInd: document.getElementById("time-indicator"), rightPanel: document.getElementById("right-panel"),
+  btnPrevScene: document.getElementById("btn-prev-scene"), btnNextScene: document.getElementById("btn-next-scene")
+};
+document.querySelectorAll(".f-btn").forEach(b => b.onclick = () => {
+  document.body.classList.remove("focus-1", "focus-2", "focus-3");
+  if (b.dataset.f !== "all") document.body.classList.add("focus-" + b.dataset.f);
+  document.querySelectorAll(".f-btn").forEach(x => x.classList.toggle("active", x === b));
+});
+function currentScene() { return SCENES[state.sceneIdx]; }
+function updateScorePill() {
+  const ok = Object.values(state.answers).filter(a => a.correct).length;
+  const done = Object.keys(state.answers).length;
+  els.scorePill.textContent = `自测 ${ok}/4（已答 ${done}，≥3 过关）`;
+  els.scorePill.className = "pill " + (ok >= 3 ? "emerald" : "amber");
+}
+function renderDots() {
+  els.dots.innerHTML = "";
+  SCENES.forEach((sc, idx) => {
+    const b = document.createElement("button");
+    b.className = "dot-btn" + (idx === state.sceneIdx ? " active" : "") + (state.answers[sc.id]?.correct ? " done" : "");
+    b.textContent = sc.id; b.onclick = () => gotoScene(idx); els.dots.appendChild(b);
+  });
+}
+function renderRightPanel() {
+  const sc = currentScene(); els.rightPanel.innerHTML = '<div class="zone-tag z1">STEP 1 · 先从这里读（人话 + 拆公式）</div>';
+  sc.stepsContent.forEach(st => {
+    const box = document.createElement("div"); box.className = "step-box" + (st.cls ? " " + st.cls : "");
+    box.innerHTML = `<div class="step-label">${st.label}</div><div>${st.body}</div>`;
+    els.rightPanel.appendChild(box);
+  });
+  const qz = document.createElement("div"); qz.className = "quiz-box";
+  const saved = state.answers[sc.id];
+  qz.innerHTML = `<div class="zone-tag z3">STEP 3 · 闭卷做这题检验</div><div class="quiz-title"><span>第 ${sc.id} 幕检查题</span>${saved ? `<span class="pill ${saved.correct ? "emerald" : "rose"}">${saved.correct ? "已答对" : "看解析"}</span>` : ""}</div><div class="quiz-q">${sc.quiz.q}</div><div class="quiz-opts"></div><div class="quiz-feedback ${saved ? "show " + (saved.correct ? "ok" : "no") : ""}">${saved ? (saved.correct ? "✓ 答对了！" : "✕ 再看看。") + sc.quiz.explain : ""}</div>`;
+  const optsEl = qz.querySelector(".quiz-opts");
+  sc.quiz.options.forEach((optTxt, idx) => {
+    const btn = document.createElement("button"); btn.className = "opt-btn";
+    if (saved) { if (idx === sc.quiz.ans) btn.classList.add("correct"); else if (idx === saved.selected && !saved.correct) btn.classList.add("wrong"); }
+    btn.textContent = optTxt;
+    btn.onclick = () => { state.answers[sc.id] = { selected: idx, correct: idx === sc.quiz.ans }; updateScorePill(); renderDots(); renderRightPanel(); };
+    optsEl.appendChild(btn);
+  });
+  els.rightPanel.appendChild(qz);
+}
+function renderFrame(t) {
+  const sc = currentScene(); const cT = Math.max(0, Math.min(1, t)); state.t = cT;
+  els.svg.innerHTML = ""; addArrowDefs(els.svg); sc.render(els.svg, cT);
+  const nar = sc.narrate(cT);
+  els.who.textContent = "现在谁在动：" + nar.who; els.why.textContent = "为什么：" + nar.why;
+  const curStep = Math.min(sc.stepsCount, Math.floor(cT * sc.stepsCount) + 1);
+  els.stepInd.textContent = `格 ${curStep}/${sc.stepsCount}`; els.scrub.value = Math.round(cT * 100); els.timeInd.textContent = `t = ${cT.toFixed(2)}`;
+}
+function renderPlayBtn() { els.btnPlay.textContent = state.playing ? "⏸ 暂停" : "▶ 播放"; }
+function gotoScene(idx) {
+  state.sceneIdx = Math.max(0, Math.min(SCENES.length - 1, idx)); state.playing = false; state.t = 0.08;
+  const sc = currentScene();
+  els.badge.textContent = `第 ${sc.id} 幕 / 共 4 幕`; els.title.textContent = sc.title; els.hook.textContent = sc.hook;
+  els.stageBadges.innerHTML = sc.badges.map(b => `<span class="pill ${b.cls}">${b.text}</span>`).join("");
+  els.btnPrevScene.disabled = state.sceneIdx === 0; els.btnNextScene.disabled = state.sceneIdx === SCENES.length - 1;
+  renderDots(); renderRightPanel(); renderPlayBtn(); renderFrame(state.t);
+}
+els.btnPlay.onclick = () => { state.playing = !state.playing; if (state.playing && state.t >= 0.99) state.t = 0; state.lastTs = performance.now(); renderPlayBtn(); };
+function stepMove(dir) {
+  state.playing = false; renderPlayBtn(); const sc = currentScene();
+  const nextIdx = Math.max(0, Math.min(sc.stepsCount - 1, Math.floor(state.t * sc.stepsCount + 1e-6) + dir));
+  renderFrame((nextIdx + 0.35) / sc.stepsCount);
+}
+els.btnBack.onclick = () => stepMove(-1); els.btnFwd.onclick = () => stepMove(1);
+els.scrub.oninput = () => { state.playing = false; renderPlayBtn(); renderFrame(Number(els.scrub.value) / 100); };
+els.speedSlider.oninput = () => { state.secPerStep = Number(els.speedSlider.value); els.speedVal.textContent = `${state.secPerStep.toFixed(1)} 秒/格`; };
+els.btnPrevScene.onclick = () => gotoScene(state.sceneIdx - 1); els.btnNextScene.onclick = () => gotoScene(state.sceneIdx + 1);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft") gotoScene(state.sceneIdx - 1); else if (e.key === "ArrowRight") gotoScene(state.sceneIdx + 1);
+  else if (e.key === " " && document.activeElement.tagName !== "BUTTON" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); els.btnPlay.click(); }
+});
+function tick(now) {
+  if (state.playing) {
+    const dt = (now - state.lastTs) / 1000; state.lastTs = now;
+    let nextT = state.t + dt / (currentScene().stepsCount * state.secPerStep);
+    if (nextT >= 1) { nextT = 1; state.playing = false; renderPlayBtn(); }
+    renderFrame(nextT);
+  } else { state.lastTs = now; }
+  requestAnimationFrame(tick);
+}
+updateScorePill(); gotoScene(0); requestAnimationFrame(tick);
+</script>
+</body>
+</html>
